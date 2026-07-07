@@ -89,21 +89,6 @@ holding, or decaying.
 
 > Results are to be presented.
 
-## The website
-
-This repo contains the research site (static [Astro](https://astro.build), light
-academic theme).
-
-```bash
-npm install
-npm run dev      # local dev server at http://localhost:4321
-npm run build    # static build -> dist/
-npm run preview  # preview the production build
-```
-
-**Deploy:** zero-config static hosting on [Vercel](https://vercel.com). Live at
-**[recursionbench.vercel.app](https://recursionbench.vercel.app)**.
-
 ## License
 
 MIT

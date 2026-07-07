@@ -44,15 +44,16 @@ body {
 
 h1, h2, h3, h4 {
   font-family: var(--font-sans);
-  font-weight: 600;
-  line-height: 1.25;
+  font-weight: 700;
+  line-height: 1.2;
   color: var(--color-text);
   margin: 2.4rem 0 0.8rem;
+  letter-spacing: -0.015em;
 }
 
-h1 { font-size: 2.1rem; letter-spacing: -0.01em; }
-h2 { font-size: 1.5rem; }
-h3 { font-size: 1.2rem; }
+h1 { font-size: 2.4rem; }
+h2 { font-size: 1.9rem; }
+h3 { font-size: 1.3rem; }
 
 p { margin: 0 0 1.1rem; }
 
@@ -104,15 +105,19 @@ hr {
   padding: 0 1.5rem;
 }
 
-/* small-caps section eyebrow */
+/* small-caps section eyebrow, coupled to the heading directly below it */
 .eyebrow {
   font-family: var(--font-sans);
-  font-size: 0.72rem;
+  font-size: 0.76rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--color-muted);
-  font-weight: 600;
+  color: var(--color-accent);
+  font-weight: 700;
+  margin: 2.6rem 0 0.35rem;
 }
+.eyebrow + h1,
+.eyebrow + h2,
+.eyebrow + h3 { margin-top: 0; }
 
 table {
   width: 100%;

@@ -1,0 +1,145 @@
+---
+// Per-benchmark scores for one produced model. Placeholder figures - replace
+// with real evaluation output. Scores are 0..1 (fraction of max on each task).
+const benchmarks = [
+  { name: 'MMLU', score: 0.71 },
+  { name: 'MMLU-Pro', score: 0.52 },
+  { name: 'ARC', score: 0.83 },
+  { name: 'GPQA', score: 0.38 },
+  { name: 'GSM8K', score: 0.66 },
+  { name: 'MATH', score: 0.41 },
+  { name: 'HumanEval', score: 0.58 },
+  { name: 'MBPP', score: 0.61 },
+  { name: 'HellaSwag', score: 0.79 },
+  { name: 'WinoGrande', score: 0.74 },
+  { name: 'PIQA', score: 0.80 },
+  { name: 'BoolQ', score: 0.77 },
+  { name: 'TruthfulQA', score: 0.49 },
+  { name: 'DROP', score: 0.55 },
+  { name: 'SQuAD', score: 0.85 },
+  { name: 'TriviaQA', score: 0.63 },
+  { name: 'NaturalQ', score: 0.47 },
+  { name: 'CommonsenseQA', score: 0.72 },
+  { name: 'OpenBookQA', score: 0.68 },
+  { name: 'SciQ', score: 0.88 },
+  { name: 'RACE', score: 0.70 },
+  { name: 'LAMBADA', score: 0.73 },
+  { name: 'BBH', score: 0.54 },
+  { name: 'AGIEval', score: 0.50 },
+  { name: 'IFEval', score: 0.59 },
+];
+
+// Aggregate + inference energy (placeholder).
+const avg = benchmarks.reduce((s, b) => s + b.score, 0) / benchmarks.length;
+const energyKwh = 3.42; // total energy spent answering all 25 benchmarks
+
+// Geometry
+const W = 760, H = 300;
+const padL = 34, padR = 10, padT = 14, padB = 78;
+const plotW = W - padL - padR;
+const plotH = H - padT - padB;
+const n = benchmarks.length;
+const gap = 5;
+const barW = (plotW - gap * (n - 1)) / n;
+const y = (v) => padT + plotH * (1 - v);
+const gridlines = [0, 0.25, 0.5, 0.75, 1];
+---
+
+<figure class="chart">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img"
+       aria-label="Per-benchmark score for the produced model across 25 held-out benchmarks">
+    <!-- gridlines -->
+    {gridlines.map((g) => (
+      <g>
+        <line x1={padL} x2={W - padR} y1={y(g)} y2={y(g)}
+              stroke="var(--color-border)" stroke-width="1" />
+        <text x={padL - 6} y={y(g) + 3} text-anchor="end"
+              font-size="10" fill="var(--color-muted)" font-family="var(--font-sans)">
+          {g.toFixed(2)}
+        </text>
+      </g>
+    ))}
+
+    <!-- average reference line -->
+    <line x1={padL} x2={W - padR} y1={y(avg)} y2={y(avg)}
+          stroke="var(--color-accent)" stroke-width="1.5" stroke-dasharray="4 3" />
+    <text x={W - padR} y={y(avg) - 5} text-anchor="end"
+          font-size="10" fill="var(--color-accent)" font-family="var(--font-sans)">
+      mean {avg.toFixed(2)}
+    </text>
+
+    <!-- bars -->
+    {benchmarks.map((b, i) => {
+      const bx = padL + i * (barW + gap);
+      return (
+        <g>
+          <rect x={bx} y={y(b.score)} width={barW} height={padT + plotH - y(b.score)}
+                fill="var(--color-accent)" rx="1">
+            <title>{b.name}: {b.score.toFixed(2)}</title>
+          </rect>
+          <text x={bx + barW / 2} y={H - padB + 12}
+                transform={`rotate(45 ${bx + barW / 2} ${H - padB + 12})`}
+                text-anchor="start" font-size="9.5"
+                fill="var(--color-muted)" font-family="var(--font-sans)">
+            {b.name}
+          </text>
+        </g>
+      );
+    })}
+  </svg>
+
+  <figcaption>
+    Score per benchmark for one model produced inside the fixed box. Dashed line
+    marks the mean ({avg.toFixed(2)}). Figures are placeholders.
+  </figcaption>
+
+  <div class="stat-row">
+    <div class="stat">
+      <span class="stat-num">{avg.toFixed(2)}</span>
+      <span class="stat-lbl">Mean score (25 benchmarks)</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">{energyKwh} <small>kWh</small></span>
+      <span class="stat-lbl">Total inference energy to answer all 25</span>
+    </div>
+  </div>
+</figure>
+
+<style>
+  .chart { margin: 1.4rem 0 0; }
+  .chart svg { width: 100%; height: auto; display: block; }
+  figcaption {
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    color: var(--color-muted);
+    margin-top: 0.5rem;
+    line-height: 1.45;
+  }
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 1.4rem;
+  }
+  .stat {
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--color-accent);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    padding: 0.9rem 1.1rem;
+  }
+  .stat-num {
+    display: block;
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 1.7rem;
+    color: var(--color-text);
+    line-height: 1.1;
+  }
+  .stat-num small { font-size: 0.9rem; font-weight: 600; color: var(--color-muted); }
+  .stat-lbl {
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    color: var(--color-muted);
+  }
+</style>

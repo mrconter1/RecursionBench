@@ -1,0 +1,177 @@
+---
+// Small inline-SVG glyphs so the figure stays self-contained (no external assets).
+const inputs = [
+  {
+    label: 'Humans',
+    sub: 'expert researchers',
+    icon: '<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/>',
+  },
+  {
+    label: 'Time',
+    sub: 'fixed wall-clock',
+    icon: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  },
+  {
+    label: 'Compute',
+    sub: 'N GPUs, fixed budget',
+    icon: '<rect x="3" y="5" width="18" height="11" rx="1"/><path d="M7 20h10M9 16v4M15 16v4"/>',
+  },
+  {
+    label: 'Internet',
+    sub: 'raw data / corpus',
+    icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  },
+];
+---
+
+<figure class="pipeline">
+  <!-- STEP 1: the fixed environment -->
+  <div class="step">
+    <div class="step-head"><span class="num">1</span> The fixed environment</div>
+    <div class="env">
+      {inputs.map((it) => (
+        <div class="chip">
+          <svg viewBox="0 0 24 24" class="glyph" fill="none"
+               stroke="currentColor" stroke-width="1.6"
+               stroke-linecap="round" stroke-linejoin="round" set:html={it.icon} />
+          <div class="chip-txt">
+            <strong>{it.label}</strong>
+            <span>{it.sub}</span>
+          </div>
+        </div>
+      ))}
+    </div>
+    <p class="step-note">Everyone gets the same box - the constraint is what makes the score about skill.</p>
+  </div>
+
+  <div class="arrow" aria-hidden="true">→</div>
+
+  <!-- STEP 2: produce a model -->
+  <div class="step">
+    <div class="step-head"><span class="num">2</span> Produce a model</div>
+    <div class="model-card">
+      <div class="model-glyph">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+             stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="6" cy="7" r="2" /><circle cx="6" cy="17" r="2" />
+          <circle cx="18" cy="12" r="2" />
+          <path d="M8 7h4l4 4M8 17h4l4-5" />
+        </svg>
+      </div>
+      <div>
+        <strong>Model, performance N</strong>
+        <span>built inside the fixed compute box</span>
+      </div>
+    </div>
+    <p class="step-note">Architecture, training recipe, and data curation - all within the same budget.</p>
+  </div>
+
+  <div class="arrow" aria-hidden="true">→</div>
+
+  <!-- STEP 3: evaluate -->
+  <div class="step">
+    <div class="step-head"><span class="num">3</span> Answer 25 hidden benchmarks</div>
+    <div class="out-card">
+      <div class="out-line"><span class="dot"></span> Score per benchmark</div>
+      <div class="out-line"><span class="dot"></span> Total inference energy used</div>
+    </div>
+    <p class="step-note">Held-out tasks the model never trained on - plus the energy spent answering them.</p>
+  </div>
+</figure>
+
+<style>
+  .pipeline {
+    display: flex;
+    align-items: stretch;
+    gap: 0.6rem;
+    margin: 1.4rem 0 0;
+    flex-wrap: wrap;
+  }
+  .step {
+    flex: 1 1 220px;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 1rem 1.1rem 1.1rem;
+  }
+  .step-head {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .num {
+    display: inline-grid;
+    place-items: center;
+    width: 1.4rem; height: 1.4rem;
+    background: var(--color-accent);
+    color: #fff;
+    border-radius: 50%;
+    font-size: 0.8rem;
+    flex: none;
+  }
+  .arrow {
+    align-self: center;
+    color: var(--color-muted);
+    font-size: 1.4rem;
+    padding: 0 0.1rem;
+  }
+
+  .env { display: grid; gap: 0.5rem; }
+  .chip {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.45rem 0.6rem;
+    background: var(--color-accent-soft);
+    border-radius: var(--radius);
+  }
+  .glyph { width: 22px; height: 22px; color: var(--color-accent); flex: none; }
+  .chip-txt { display: flex; flex-direction: column; font-family: var(--font-sans); line-height: 1.2; }
+  .chip-txt strong { font-size: 0.9rem; }
+  .chip-txt span { font-size: 0.75rem; color: var(--color-muted); }
+
+  .model-card, .out-card {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.8rem 0.9rem;
+    border: 1px dashed var(--color-accent);
+    border-radius: var(--radius);
+    background: var(--color-accent-soft);
+    flex: 1;
+  }
+  .model-card strong, .out-card strong { font-family: var(--font-sans); font-size: 0.92rem; display: block; }
+  .model-card span { font-family: var(--font-sans); font-size: 0.76rem; color: var(--color-muted); }
+  .model-glyph { color: var(--color-accent); flex: none; }
+  .model-glyph svg { width: 30px; height: 30px; }
+
+  .out-card { flex-direction: column; align-items: stretch; gap: 0.55rem; }
+  .out-line {
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-accent); flex: none; }
+
+  .step-note {
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    color: var(--color-muted);
+    margin: 0.8rem 0 0;
+    line-height: 1.4;
+  }
+
+  /* Stack vertically on narrow screens; rotate the connector to point down. */
+  @media (max-width: 720px) {
+    .pipeline { flex-direction: column; }
+    .arrow { transform: rotate(90deg); padding: 0.1rem 0; }
+  }
+</style>

@@ -1,5 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
+import Pipeline from '../components/Pipeline.astro';
+import ScoreChart from '../components/ScoreChart.astro';
 
 const authors = [
   { name: 'mrconter1', affiliation: 'Independent Researcher' },
@@ -86,6 +88,20 @@ const axes = [
       whether AI's ability to build AI is accelerating, holding, or decaying -
       an empirical question the benchmark answers rather than assumes.
     </blockquote>
+  </section>
+
+  <!-- How it works: step-by-step -->
+  <section id="how" class="container">
+    <p class="eyebrow">How it works</p>
+    <h2>From environment to score, step by step</h2>
+    <p>
+      A fixed environment produces a model; the model then answers 25 held-out
+      benchmarks. Two things are recorded: how well it scores on each, and how
+      much energy it spent answering.
+    </p>
+    <Pipeline />
+    <h3 class="chart-h">Step 3, in detail: score per benchmark + energy</h3>
+    <ScoreChart />
   </section>
 
   <!-- Design axes -->
@@ -207,6 +223,12 @@ const axes = [
     color: var(--color-muted);
   }
   .byline .aff { font-style: italic; }
+
+  .chart-h {
+    font-size: 1.05rem;
+    margin-top: 2rem;
+    color: var(--color-muted);
+  }
 
   .container-hr {
     max-width: var(--measure);

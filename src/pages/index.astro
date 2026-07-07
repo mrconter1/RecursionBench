@@ -10,6 +10,7 @@ const measured = [
   'GPU-hours to run the 25 benchmarks',
   'Wall-clock time to set up and produce the model',
   'Amount of data used (corpus plus anything downloaded)',
+  'Percentage of training data that was generated',
   'The performance line: score on each of the 25 benchmarks',
 ];
 
@@ -34,8 +35,8 @@ const benchmarks = [
       You have an environment with the usual stack (CUDA, drivers, common ML
       libraries), internet access, a data corpus, and 10,000 B200 GPUs. Your task
       is to create an AI model together with its full training and post-training
-      pipeline, not necessarily a transformer. Use the provided corpus or download
-      more. The data and compute are enough for an ~8B-class model. Your model is then run against 25 modern
+      pipeline, not necessarily a transformer. Use the provided corpus, download
+      more, or generate data. The data and compute are enough for an ~8B-class model. Your model is then run against 25 modern
       benchmarks, producing a performance line. Everything you spend is captured:
       GPU-hours to set up and to train, wall-clock time, amount of data, and more.
       Improve along one or more axes without decreasing on the others.

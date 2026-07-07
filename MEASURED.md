@@ -19,6 +19,7 @@ these axes without regressing on the others.
 
 - **Wall-clock time** - total time to set up and produce the model.
 - **Data volume** - amount of data used (provided corpus plus anything
-  downloaded).
+  downloaded or generated).
+- **Generated-data share** - percentage of training data that was generated.
 
 All figures are reported, not capped.

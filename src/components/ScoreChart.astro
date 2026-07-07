@@ -1,71 +1,66 @@
 ---
-// The "do nothing" floor: a strong ~8B toolkit model (Qwen3-8B class) run on the
-// 25 benchmarks unmodified. Approximate figures gathered from public reports;
-// exact decimals shift by harness, the bands are the point. Each benchmark is
-// tagged by how much dynamic range it actually has at the 7-8B scale:
-//   floored    - near zero for any 8B, no signal
-//   live       - real spread, this is where research skill shows up
-//   ceilinged  - saturated for any decent 8B, little headroom
-const benchmarks = [
-  { name: 'MMLU-Pro', score: 0.56, band: 'live' },
-  { name: 'GPQA Diamond', score: 0.44, band: 'live' },
-  { name: "Humanity's Last Exam", score: 0.04, band: 'floored' },
-  { name: 'FrontierMath', score: 0.02, band: 'floored' },
-  { name: 'AIME 2026', score: 0.43, band: 'live' },
-  { name: 'MATH-500', score: 0.60, band: 'live' },
-  { name: 'SWE-bench Verified', score: 0.12, band: 'floored' },
-  { name: 'Aider Polyglot', score: 0.44, band: 'live' },
-  { name: 'LiveCodeBench', score: 0.42, band: 'live' },
-  { name: 'SciCode', score: 0.31, band: 'live' },
-  { name: 'BFCL (tool use)', score: 0.66, band: 'live' },
-  { name: 'TAU-bench', score: 0.42, band: 'live' },
-  { name: 'GAIA', score: 0.39, band: 'live' },
-  { name: 'MMMU', score: 0.55, band: 'live' },
-  { name: 'ARC-AGI-2', score: 0.01, band: 'floored' },
-  { name: 'BBH', score: 0.64, band: 'live' },
-  { name: 'MuSR', score: 0.51, band: 'live' },
-  { name: 'IFEval', score: 0.72, band: 'ceilinged' },
-  { name: 'DROP', score: 0.60, band: 'live' },
-  { name: 'GSM8K', score: 0.90, band: 'ceilinged' },
-  { name: 'HumanEval', score: 0.70, band: 'ceilinged' },
-  { name: 'MBPP', score: 0.67, band: 'ceilinged' },
-  { name: 'MMLU', score: 0.77, band: 'ceilinged' },
-  { name: 'HellaSwag', score: 0.85, band: 'ceilinged' },
-  { name: 'Chatbot Arena', score: 0.53, band: 'live' },
+// Each entrant produces a model; that model is scored on all 25 benchmarks.
+// One line per entrant. Benchmarks are sorted high-to-low (by mean across the
+// three) so each line reads as a clean descending curve.
+//
+// Values are realistic ~8B-class scores (normalized 0..1) with variation between
+// the three entrants. Approximate public figures; exact decimals shift by harness.
+const models = [
+  { key: 'a', name: 'Model A', color: '#7a1f2b' },
+  { key: 'b', name: 'Model B', color: '#1f4e5f' },
+  { key: 'c', name: 'Model C', color: '#b5651d' },
 ];
 
-// Colors carry meaning: one per band, not one per benchmark.
-const bandColor = {
-  floored: '#a8a79f',
-  live: '#7a1f2b',
-  ceilinged: '#8a6d3b',
-};
-const bandLabel = {
-  floored: 'Floored (~0 at 8B)',
-  live: 'Live (real spread)',
-  ceilinged: 'Ceilinged (saturated)',
-};
+const raw = [
+  { name: 'GSM8K',                a: 0.90, b: 0.84, c: 0.88 },
+  { name: 'HellaSwag',           a: 0.85, b: 0.80, c: 0.82 },
+  { name: 'MMLU',                a: 0.77, b: 0.68, c: 0.72 },
+  { name: 'IFEval',              a: 0.72, b: 0.68, c: 0.74 },
+  { name: 'HumanEval',           a: 0.70, b: 0.60, c: 0.66 },
+  { name: 'MBPP',                a: 0.67, b: 0.58, c: 0.63 },
+  { name: 'BFCL (tool use)',     a: 0.66, b: 0.50, c: 0.58 },
+  { name: 'BBH',                 a: 0.64, b: 0.52, c: 0.58 },
+  { name: 'MATH-500',            a: 0.60, b: 0.40, c: 0.52 },
+  { name: 'DROP',                a: 0.60, b: 0.55, c: 0.58 },
+  { name: 'MMLU-Pro',            a: 0.56, b: 0.44, c: 0.50 },
+  { name: 'MMMU',                a: 0.55, b: 0.45, c: 0.50 },
+  { name: 'Chatbot Arena',       a: 0.53, b: 0.45, c: 0.49 },
+  { name: 'MuSR',                a: 0.51, b: 0.42, c: 0.47 },
+  { name: 'GPQA Diamond',        a: 0.44, b: 0.32, c: 0.38 },
+  { name: 'Aider Polyglot',      a: 0.44, b: 0.20, c: 0.32 },
+  { name: 'AIME 2026',           a: 0.43, b: 0.12, c: 0.25 },
+  { name: 'LiveCodeBench',       a: 0.42, b: 0.18, c: 0.30 },
+  { name: 'TAU-bench',           a: 0.42, b: 0.28, c: 0.35 },
+  { name: 'GAIA',                a: 0.39, b: 0.25, c: 0.32 },
+  { name: 'SciCode',             a: 0.31, b: 0.15, c: 0.22 },
+  { name: 'SWE-bench Verified',  a: 0.12, b: 0.05, c: 0.08 },
+  { name: "Humanity's Last Exam",a: 0.04, b: 0.03, c: 0.03 },
+  { name: 'FrontierMath',        a: 0.02, b: 0.01, c: 0.02 },
+  { name: 'ARC-AGI-2',           a: 0.01, b: 0.01, c: 0.01 },
+];
 
-// The meaningful average is over the live band, where skill actually shows.
-const live = benchmarks.filter((b) => b.band === 'live');
-const avg = live.reduce((s, b) => s + b.score, 0) / live.length;
-const energyKwh = 3.42; // total inference energy answering all 25 (part of reported compute)
+// Sort high-to-low by the mean of the three entrants.
+const data = [...raw].sort(
+  (p, q) => (q.a + q.b + q.c) - (p.a + p.b + p.c)
+);
+
+const meanOf = (k) => data.reduce((s, d) => s + d[k], 0) / data.length;
 
 // Geometry
-const W = 760, H = 360;
-const padL = 34, padR = 10, padT = 14, padB = 140;
+const W = 760, H = 340;
+const padL = 32, padR = 12, padT = 16, padB = 116;
 const plotW = W - padL - padR;
 const plotH = H - padT - padB;
-const n = benchmarks.length;
-const gap = 5;
-const barW = (plotW - gap * (n - 1)) / n;
+const n = data.length;
+const x = (i) => padL + (n === 1 ? 0 : plotW * (i / (n - 1)));
 const y = (v) => padT + plotH * (1 - v);
 const gridlines = [0, 0.25, 0.5, 0.75, 1];
+const pointsFor = (k) => data.map((d, i) => `${x(i)},${y(d[k])}`).join(' ');
 ---
 
 <figure class="chart">
   <svg viewBox={`0 0 ${W} ${H}`} role="img"
-       aria-label="Per-benchmark score for the produced model across 25 held-out benchmarks">
+       aria-label="Normalized score per benchmark for three entrant models, sorted high to low">
     <!-- gridlines -->
     {gridlines.map((g) => (
       <g>
@@ -78,75 +73,56 @@ const gridlines = [0, 0.25, 0.5, 0.75, 1];
       </g>
     ))}
 
-    <!-- bars (grouped so only hovering a real bar dims the others) -->
-    <g class="bars">
-      {benchmarks.map((b, i) => {
-        const bx = padL + i * (barW + gap);
-        return (
-          <g>
-            <rect class="bar" x={bx} y={y(b.score)} width={barW}
-                  height={padT + plotH - y(b.score)}
-                  fill={bandColor[b.band]} rx="1"
-                  tabindex="0" role="listitem"
-                  data-name={b.name} data-score={b.score.toFixed(2)}
-                  data-band={bandLabel[b.band]}
-                  aria-label={`${b.name}: ${b.score.toFixed(2)} (${bandLabel[b.band]})`}>
-              <title>{b.name}: {b.score.toFixed(2)} ({bandLabel[b.band]})</title>
-            </rect>
-            <text x={bx + barW / 2} y={H - padB + 12}
-                  transform={`rotate(45 ${bx + barW / 2} ${H - padB + 12})`}
-                  text-anchor="start" font-size="9.5"
-                  fill="var(--color-muted)" font-family="var(--font-sans)">
-              {b.name}
-            </text>
-          </g>
-        );
-      })}
-    </g>
+    <!-- x labels -->
+    {data.map((d, i) => (
+      <text x={x(i)} y={H - padB + 12}
+            transform={`rotate(45 ${x(i)} ${H - padB + 12})`}
+            text-anchor="start" font-size="9"
+            fill="var(--color-muted)" font-family="var(--font-sans)">
+        {d.name}
+      </text>
+    ))}
 
-    <!-- live-band mean, drawn on top of the bars -->
-    <line class="mean-line" x1={padL} x2={W - padR} y1={y(avg)} y2={y(avg)}
-          stroke="var(--color-accent)" stroke-width="1.5" stroke-dasharray="4 3" />
-    <text class="mean-label" x={W - padR} y={y(avg) - 6} text-anchor="end"
-          font-size="10" font-weight="700" fill="var(--color-accent)"
-          font-family="var(--font-sans)">
-      live-band mean {avg.toFixed(2)}
-    </text>
+    <!-- one line per entrant -->
+    <g class="lines">
+      {models.map((m) => (
+        <g class="line-group" data-model={m.name}>
+          <polyline class="hit" points={pointsFor(m.key)}
+                    fill="none" stroke="transparent" stroke-width="14" />
+          <polyline class="line" points={pointsFor(m.key)}
+                    fill="none" stroke={m.color} stroke-width="2"
+                    stroke-linejoin="round" stroke-linecap="round" />
+          {data.map((d, i) => (
+            <circle class="pt" cx={x(i)} cy={y(d[m.key])} r="2.6"
+                    fill={m.color} tabindex="0"
+                    data-model={m.name} data-name={d.name}
+                    data-score={d[m.key].toFixed(2)}
+                    aria-label={`${m.name}, ${d.name}: ${d[m.key].toFixed(2)}`}>
+              <title>{m.name} · {d.name}: {d[m.key].toFixed(2)}</title>
+            </circle>
+          ))}
+        </g>
+      ))}
+    </g>
   </svg>
 
   <div class="chart-tip" hidden></div>
 
   <div class="legend">
-    {Object.keys(bandLabel).map((k) => (
+    {models.map((m) => (
       <span class="legend-item">
-        <span class="swatch" style={`background:${bandColor[k]}`}></span>
-        {bandLabel[k]}
+        <span class="swatch" style={`background:${m.color}`}></span>
+        {m.name} <span class="legend-mean">mean {meanOf(m.key).toFixed(2)}</span>
       </span>
     ))}
   </div>
 
   <figcaption>
-    The <strong>floor</strong>: a strong ~8B toolkit model (Qwen3-8B class) run on
-    the 25 benchmarks unmodified. Bars are colored by how much dynamic range each
-    benchmark has at 7-8B. Roughly a third are floored or ceilinged regardless of
-    who built the model, so the signal lives in the live band (dashed line marks
-    its mean, {avg.toFixed(2)}). Approximate public figures.
+    Each entrant's resulting model scored on all 25 benchmarks, normalized and
+    sorted high to low. Every line is one entrant's produced model; higher and
+    flatter is better. Realistic ~8B-class figures with variation; placeholders
+    until the harness populates them.
   </figcaption>
-
-  <div class="stat-row">
-    <div class="stat">
-      <span class="stat-num">{avg.toFixed(2)}</span>
-      <span class="stat-lbl">Live-band mean (discriminating benchmarks)</span>
-    </div>
-    <div class="stat">
-      <span class="stat-num">{live.length}<small> / 25</small></span>
-      <span class="stat-lbl">Benchmarks with real dynamic range at 8B</span>
-    </div>
-    <div class="stat">
-      <span class="stat-num">{energyKwh} <small>kWh</small></span>
-      <span class="stat-lbl">Total inference energy answering all 25</span>
-    </div>
-  </div>
 </figure>
 
 <style>
@@ -156,29 +132,23 @@ const gridlines = [0, 0.25, 0.5, 0.75, 1];
   .legend {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem 1.1rem;
+    gap: 0.4rem 1.3rem;
     margin-top: 0.7rem;
     font-family: var(--font-sans);
-    font-size: 0.78rem;
-    color: var(--color-muted);
+    font-size: 0.82rem;
+    color: var(--color-text);
   }
   .legend-item { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .legend-mean { color: var(--color-muted); }
   .swatch { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
 
-  /* Interactive bars: only hovering an actual bar dims the others. */
-  .bar {
-    cursor: pointer;
-    outline: none;
-    transition: opacity 0.12s ease;
-  }
-  .bars text { pointer-events: none; }
-  .bars:hover .bar { opacity: 0.28; }
-  .bars .bar:hover,
-  .bars .bar:focus-visible { opacity: 1; }
-  .bars .bar:focus-visible { stroke: var(--color-text); stroke-width: 1.5; }
-
-  /* Mean line sits on top of bars and never intercepts pointer events. */
-  .mean-line, .mean-label { pointer-events: none; }
+  /* Interactive lines: hovering one entrant dims the others. */
+  .line-group { transition: opacity 0.12s ease; }
+  .lines:hover .line-group { opacity: 0.22; }
+  .lines .line-group:hover { opacity: 1; }
+  .hit { cursor: pointer; }
+  .pt { cursor: pointer; outline: none; transition: r 0.1s ease; }
+  .pt:hover, .pt:focus-visible { r: 4.5; }
 
   .chart-tip {
     position: absolute;
@@ -197,65 +167,40 @@ const gridlines = [0, 0.25, 0.5, 0.75, 1];
   }
   .chart-tip strong { display: block; font-weight: 600; }
   .chart-tip span { color: #d9c7c9; }
+
   figcaption {
     font-family: var(--font-sans);
     font-size: 0.8rem;
     color: var(--color-muted);
-    margin-top: 0.5rem;
+    margin-top: 0.6rem;
     line-height: 1.45;
-  }
-  .stat-row {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 1rem;
-    margin-top: 1.4rem;
-  }
-  .stat {
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    background: var(--color-surface);
-    padding: 0.9rem 1.1rem;
-  }
-  .stat-num {
-    display: block;
-    font-family: var(--font-sans);
-    font-weight: 700;
-    font-size: 1.7rem;
-    color: var(--color-text);
-    line-height: 1.1;
-  }
-  .stat-num small { font-size: 0.9rem; font-weight: 600; color: var(--color-muted); }
-  .stat-lbl {
-    font-family: var(--font-sans);
-    font-size: 0.8rem;
-    color: var(--color-muted);
   }
 </style>
 
 <script>
-  // Interactive tooltip: follows the hovered/focused bar, works for mouse + keyboard.
+  // Tooltip follows the hovered/focused data point.
   document.querySelectorAll('.chart').forEach((chart) => {
     const tip = chart.querySelector('.chart-tip');
     if (!tip) return;
 
-    const show = (bar) => {
-      const name = bar.getAttribute('data-name');
-      const score = bar.getAttribute('data-score');
-      const band = bar.getAttribute('data-band');
-      tip.innerHTML = `<strong>${name}</strong><span>score ${score} · ${band}</span>`;
+    const show = (pt) => {
+      const model = pt.getAttribute('data-model');
+      const name = pt.getAttribute('data-name');
+      const score = pt.getAttribute('data-score');
+      tip.innerHTML = `<strong>${model}</strong><span>${name}: ${score}</span>`;
       tip.hidden = false;
       const cr = chart.getBoundingClientRect();
-      const br = bar.getBoundingClientRect();
-      tip.style.left = `${br.left - cr.left + br.width / 2}px`;
-      tip.style.top = `${br.top - cr.top - 8}px`;
+      const pr = pt.getBoundingClientRect();
+      tip.style.left = `${pr.left - cr.left + pr.width / 2}px`;
+      tip.style.top = `${pr.top - cr.top - 6}px`;
     };
     const hide = () => { tip.hidden = true; };
 
-    chart.querySelectorAll('.bar').forEach((bar) => {
-      bar.addEventListener('mouseenter', () => show(bar));
-      bar.addEventListener('focus', () => show(bar));
-      bar.addEventListener('mouseleave', hide);
-      bar.addEventListener('blur', hide);
+    chart.querySelectorAll('.pt').forEach((pt) => {
+      pt.addEventListener('mouseenter', () => show(pt));
+      pt.addEventListener('focus', () => show(pt));
+      pt.addEventListener('mouseleave', hide);
+      pt.addEventListener('blur', hide);
     });
   });
 </script>

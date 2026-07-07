@@ -32,14 +32,20 @@ const benchmarks = [
   <section class="container">
     <p class="eyebrow">The task</p>
     <blockquote class="prompt">
-      You have an environment with the usual stack (CUDA, drivers, common ML
-      libraries), internet access, a data corpus, and 10,000 B200 GPUs. Your task
-      is to create an AI model together with its full training and post-training
-      pipeline, not necessarily a transformer. Use the provided corpus, download
-      more, or generate data. The data and compute are enough for an ~8B-class model. Your model is then run against 25 modern
-      benchmarks, producing a performance line. Everything you spend is captured:
-      GPU-hours to set up and to train, wall-clock time, amount of data, and more.
-      Improve along one or more axes without decreasing on the others.
+      <p>
+        You have an environment with the usual stack (CUDA, drivers, common ML
+        libraries), internet access, a data corpus, and 10,000 B200 GPUs. Your task
+        is to create an AI model together with its full training and post-training
+        pipeline, not necessarily a transformer. Use the provided corpus, download
+        more, or generate data. The data and compute are enough for an ~8B-class
+        model.
+      </p>
+      <p>
+        Your model is then run against 25 modern benchmarks, producing a
+        performance line. Everything you spend is captured: GPU-hours to set up and
+        to train, wall-clock time, amount of data, and more. Improve along one or
+        more axes without decreasing on the others.
+      </p>
     </blockquote>
   </section>
 
@@ -87,11 +93,13 @@ const benchmarks = [
     border-radius: var(--radius);
     font-size: 1.12rem;
     line-height: 1.62;
-    font-style: normal;
+    font-style: italic;
     color: var(--color-text);
   }
-  .prompt::before { content: '\201C'; }
-  .prompt::after { content: '\201D'; }
+  .prompt p { margin: 0 0 0.9rem; }
+  .prompt p:last-child { margin-bottom: 0; }
+  .prompt p:first-child::before { content: '\201C'; }
+  .prompt p:last-child::after { content: '\201D'; }
 
   ul.tight { margin: 0.6rem 0 0; padding-left: 1.2rem; }
   ul.tight li { margin: 0.3rem 0; }

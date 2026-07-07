@@ -30,20 +30,16 @@ const benchmarks = [
 
   <section class="container">
     <p class="eyebrow">The task</p>
-    <p class="brief">
-      You have a Linux environment with the usual stack (CUDA, drivers, common ML
-      libraries), internet access, a data corpus, and <strong>10,000 B200
-      GPUs</strong>. Build an AI model, <em>not necessarily a transformer</em>.
-      Use the provided corpus (or download more), pre-train and post-train however
-      you like; the data and compute are enough for an <strong>~8B-class
-      model</strong>. Your model is then run against <strong>25 modern
-      benchmarks</strong>, producing a performance line.
-    </p>
-    <p class="brief">
-      Everything you spend is captured: GPU-hours to set up and to train, wall-clock
-      time, amount of data, and more. The goal is to <strong>improve along one or
-      more axes without decreasing on the others</strong>.
-    </p>
+    <blockquote class="prompt">
+      You have an environment with the usual stack (CUDA, drivers, common ML
+      libraries), internet access, a data corpus, and 10,000 B200 GPUs. Build an
+      AI model, not necessarily a transformer. Use the provided corpus or download
+      more; pre-train and post-train however you like. The data and compute are
+      enough for an ~8B-class model. Your model is then run against 25 modern
+      benchmarks, producing a performance line. Everything you spend is captured:
+      GPU-hours to set up and to train, wall-clock time, amount of data, and more.
+      Improve along one or more axes without decreasing on the others.
+    </blockquote>
   </section>
 
   <section class="container">
@@ -82,7 +78,19 @@ const benchmarks = [
     margin: 0.5rem 0 0;
   }
 
-  .brief { font-size: 1.12rem; line-height: 1.6; }
+  .prompt {
+    margin: 0.7rem 0 0;
+    padding: 1.3rem 1.5rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    font-size: 1.12rem;
+    line-height: 1.62;
+    font-style: normal;
+    color: var(--color-text);
+  }
+  .prompt::before { content: '\201C'; }
+  .prompt::after { content: '\201D'; }
 
   ul.tight { margin: 0.6rem 0 0; padding-left: 1.2rem; }
   ul.tight li { margin: 0.3rem 0; }

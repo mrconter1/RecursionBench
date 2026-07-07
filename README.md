@@ -30,6 +30,7 @@ building AI. The entrant can be a **human research team or an AI agent**, and
   ┌─────────────────────────────────────────────┐
   │ 1. THE METERED ENVIRONMENT                    │
   │    • Entrant (human team OR AI agent)         │
+  │    • Time (reported, not fixed)               │
   │    • Training hardware (N GPUs)               │
   │    • ~8B toolkit (standard datasets, recipes) │
   │    • Internet (frozen raw corpus)             │

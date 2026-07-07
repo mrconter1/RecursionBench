@@ -1,7 +1,6 @@
 ---
 // Each entrant produces a model; that model is scored on all 25 benchmarks.
-// One line per entrant. Benchmarks are sorted high-to-low (by mean across the
-// three) so each line reads as a clean descending curve.
+// One line per entrant, sorted high-to-low by the Best Human Team's score.
 //
 // Values are realistic ~8B-class scores (normalized 0..1) with variation between
 // the three entrants. Approximate public figures; exact decimals shift by harness.
@@ -12,49 +11,56 @@
 //   bench     = running the produced model on all 25 benchmarks
 // Realistic ~8B-class figures; training near the Qwen3 on-policy figure (~1,800).
 // The "Best Human Team" reference is a real strong ~8B model (Qwen3-8B class):
-// that is the bar a top human research team clears from the same toolkit. The
-// three entrants are hypothetical produced models with variation.
+// the bar a top human research team clears from the same toolkit. The two example
+// entrants are made-up produced models that land slightly below it everywhere.
 const models = [
   { key: 'h', name: 'Best Human Team', color: '#111111', dash: true,  research: 8000,  train: 1800, bench: 40 },
-  { key: 'a', name: 'Entrant A',       color: '#7a1f2b', dash: false, research: 12000, train: 1800, bench: 42 },
-  { key: 'b', name: 'Entrant B',       color: '#1f4e5f', dash: false, research: 2500,  train: 1400, bench: 36 },
-  { key: 'c', name: 'Entrant C',       color: '#b5651d', dash: false, research: 5500,  train: 1700, bench: 40 },
+  { key: 'a', name: 'Model Entrant A', color: '#7a1f2b', dash: false, research: 6200,  train: 1700, bench: 41 },
+  { key: 'b', name: 'Model Entrant B', color: '#1f4e5f', dash: false, research: 3400,  train: 1500, bench: 38 },
 ];
 const keys = models.map((m) => m.key);
 const fmt = (n) => n.toLocaleString('en-US');
 const totalHr = (m) => m.research + m.train + m.bench;
 
-// h = Best Human Team (real Qwen3-8B-class figures); a/b/c = entrant variation.
+// h = Best Human Team (real Qwen3-8B-class figures).
 const raw = [
-  { name: 'GSM8K',                h: 0.92, a: 0.90, b: 0.84, c: 0.88 },
-  { name: 'HellaSwag',           h: 0.87, a: 0.85, b: 0.80, c: 0.82 },
-  { name: 'MMLU',                h: 0.78, a: 0.77, b: 0.68, c: 0.72 },
-  { name: 'IFEval',              h: 0.83, a: 0.72, b: 0.68, c: 0.74 },
-  { name: 'HumanEval',           h: 0.85, a: 0.70, b: 0.60, c: 0.66 },
-  { name: 'MBPP',                h: 0.72, a: 0.67, b: 0.58, c: 0.63 },
-  { name: 'BFCL (tool use)',     h: 0.68, a: 0.66, b: 0.50, c: 0.58 },
-  { name: 'BBH',                 h: 0.68, a: 0.64, b: 0.52, c: 0.58 },
-  { name: 'MATH-500',            h: 0.97, a: 0.60, b: 0.40, c: 0.52 },
-  { name: 'DROP',                h: 0.62, a: 0.60, b: 0.55, c: 0.58 },
-  { name: 'MMLU-Pro',            h: 0.58, a: 0.56, b: 0.44, c: 0.50 },
-  { name: 'MMMU',                h: 0.58, a: 0.55, b: 0.45, c: 0.50 },
-  { name: 'Chatbot Arena',       h: 0.55, a: 0.53, b: 0.45, c: 0.49 },
-  { name: 'MuSR',                h: 0.53, a: 0.51, b: 0.42, c: 0.47 },
-  { name: 'GPQA Diamond',        h: 0.47, a: 0.44, b: 0.32, c: 0.38 },
-  { name: 'Aider Polyglot',      h: 0.48, a: 0.44, b: 0.20, c: 0.32 },
-  { name: 'AIME 2026',           h: 0.67, a: 0.43, b: 0.12, c: 0.25 },
-  { name: 'LiveCodeBench',       h: 0.57, a: 0.42, b: 0.18, c: 0.30 },
-  { name: 'TAU-bench',           h: 0.45, a: 0.42, b: 0.28, c: 0.35 },
-  { name: 'GAIA',                h: 0.42, a: 0.39, b: 0.25, c: 0.32 },
-  { name: 'SciCode',             h: 0.35, a: 0.31, b: 0.15, c: 0.22 },
-  { name: 'SWE-bench Verified',  h: 0.15, a: 0.12, b: 0.05, c: 0.08 },
-  { name: "Humanity's Last Exam",h: 0.05, a: 0.04, b: 0.03, c: 0.03 },
-  { name: 'FrontierMath',        h: 0.03, a: 0.02, b: 0.01, c: 0.02 },
-  { name: 'ARC-AGI-2',           h: 0.02, a: 0.01, b: 0.01, c: 0.01 },
+  { name: 'GSM8K',                h: 0.92 },
+  { name: 'HellaSwag',           h: 0.87 },
+  { name: 'MMLU',                h: 0.78 },
+  { name: 'IFEval',              h: 0.83 },
+  { name: 'HumanEval',           h: 0.85 },
+  { name: 'MBPP',                h: 0.72 },
+  { name: 'BFCL (tool use)',     h: 0.68 },
+  { name: 'BBH',                 h: 0.68 },
+  { name: 'MATH-500',            h: 0.97 },
+  { name: 'DROP',                h: 0.62 },
+  { name: 'MMLU-Pro',            h: 0.58 },
+  { name: 'MMMU',                h: 0.58 },
+  { name: 'Chatbot Arena',       h: 0.55 },
+  { name: 'MuSR',                h: 0.53 },
+  { name: 'GPQA Diamond',        h: 0.47 },
+  { name: 'Aider Polyglot',      h: 0.48 },
+  { name: 'AIME 2026',           h: 0.67 },
+  { name: 'LiveCodeBench',       h: 0.57 },
+  { name: 'TAU-bench',           h: 0.45 },
+  { name: 'GAIA',                h: 0.42 },
+  { name: 'SciCode',             h: 0.35 },
+  { name: 'SWE-bench Verified',  h: 0.15 },
+  { name: "Humanity's Last Exam",h: 0.05 },
+  { name: 'FrontierMath',        h: 0.03 },
+  { name: 'ARC-AGI-2',           h: 0.02 },
 ];
 
-// Sort high-to-low by the Best Human Team's score.
-const data = [...raw].sort((p, q) => q.h - p.h);
+// Two example entrants sit slightly below the human line on every benchmark,
+// with mild deterministic variation so the curves are distinct.
+const round2 = (v) => Math.round(Math.max(0, v) * 100) / 100;
+const data = [...raw]
+  .sort((p, q) => q.h - p.h)
+  .map((d, i) => ({
+    ...d,
+    a: round2(d.h - (0.04 + 0.02 * (i % 3))),
+    b: round2(d.h - (0.09 + 0.02 * ((i + 1) % 3))),
+  }));
 
 // Geometry
 const W = 760, H = 340;
@@ -129,10 +135,11 @@ const pointsFor = (k) => data.map((d, i) => `${x(i)},${y(d[k])}`).join(' ');
   </div>
 
   <figcaption>
-    <strong>Result 1 of 4: the performance line.</strong> Each entrant's produced
-    model scored on all 25 benchmarks, normalized and sorted high to low. Every
-    line is one entrant's produced model; higher and flatter is better. Realistic
-    ~8B-class figures with variation; placeholders until the harness populates them.
+    <strong>Result 1 of 4: the performance line.</strong> Every produced model
+    scored on all 25 benchmarks, normalized and sorted by the Best Human Team
+    (dashed, real Qwen3-8B-class figures). The two example entrants are made-up
+    models that land slightly below the human line; higher and flatter is better.
+    Placeholders until the harness populates them.
   </figcaption>
 
   <h4 class="breakdown-h">Results 2-4: the compute breakdown (GPU-hours)</h4>

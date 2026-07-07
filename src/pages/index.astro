@@ -15,36 +15,6 @@ const results = [
   { model: 'Expert human team', score: '1.00', compute: 'TBD', note: 'reference (par)' },
 ];
 
-// Existence proof from the Qwen3 Technical Report: same 8B base, three recipes.
-// On-policy distillation beats RL across the board at ~1/10 the GPU hours.
-const qwen = [
-  { recipe: 'Off-policy distillation', aime: '42.8', math: '92.4', lcb: '42.0', gpqa: '55.6', cost: 'baseline' },
-  { recipe: '+ Reinforcement learning', aime: '55.5', math: '94.8', lcb: '52.9', gpqa: '61.3', cost: '17,920 GPU-hr' },
-  { recipe: '+ On-policy distillation', aime: '65.5', math: '97.0', lcb: '60.3', gpqa: '63.3', cost: '1,800 GPU-hr' },
-];
-
-const axes = [
-  {
-    title: 'Report compute, not a cap',
-    body: 'Every entry is a pair: score and total compute spent. The expert team is just another point, and beating it means more score for equal-or-less compute.',
-  },
-  {
-    title: 'The whole session',
-    body: 'The metered budget covers the entire research session, experimentation and ablations plus the final training run, not just the final run. Knowing which experiments to skip is the skill.',
-  },
-  {
-    title: 'Frozen materials',
-    body: 'A decontaminated, frozen corpus plus the standard datasets, recipes and tooling for a strong ~8B model. Corpus control, not just held-out benchmarks, is what keeps it honest.',
-  },
-  {
-    title: 'Three anchors',
-    body: 'Report the untouched toolkit floor, the system, and the experts, every time. A relative instrument needs both ends of the scale pinned to be legible.',
-  },
-  {
-    title: 'Any architecture',
-    body: 'Neither the human teams nor the AI entrants are restricted to transformers. Any architecture is allowed. The corpus and compute are fixed; how you turn them into a model is entirely open.',
-  },
-];
 ---
 
 <Base title="RecursionBench">
@@ -115,57 +85,6 @@ const axes = [
     <ScoreChart />
   </section>
 
-  <!-- Design axes -->
-  <section class="container">
-    <p class="eyebrow">Design</p>
-    <h2>Why it is built this way</h2>
-    <div class="cards">
-      {axes.map((a) => (
-        <article class="card">
-          <h3>{a.title}</h3>
-          <p>{a.body}</p>
-        </article>
-      ))}
-    </div>
-  </section>
-
-  <!-- Baselines / existence proof -->
-  <section id="baselines" class="container">
-    <p class="eyebrow">Baselines</p>
-    <h2>Same base, better craft: the existence proof</h2>
-    <p>
-      The core claim, more score for less compute from research skill alone, is
-      not hypothetical. The Qwen3 Technical Report takes one fixed 8B base and
-      applies three different post-training recipes. On-policy distillation beats
-      reinforcement learning across every benchmark while using roughly a tenth
-      of the GPU hours. That is RecursionBench in miniature.
-    </p>
-    <div class="table-scroll">
-      <table>
-        <thead>
-          <tr>
-            <th>Recipe (same 8B base)</th>
-            <th>AIME</th><th>MATH-500</th><th>LiveCodeBench</th><th>GPQA-Diamond</th><th>Cost</th>
-          </tr>
-        </thead>
-        <tbody>
-          {qwen.map((r) => (
-            <tr>
-              <td>{r.recipe}</td>
-              <td>{r.aime}</td><td>{r.math}</td><td>{r.lcb}</td><td>{r.gpqa}</td>
-              <td>{r.cost}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-    <p class="fig-note">
-      Figures from the <a href="https://arxiv.org/abs/2505.09388">Qwen3 Technical
-      Report</a>; on-policy distillation reaches higher scores than RL at ~1/10
-      the GPU hours (1,800 vs 17,920). Exact decimals shift by harness.
-    </p>
-  </section>
-
   <!-- Methodology essence -->
   <section id="methodology" class="container">
     <p class="eyebrow">Methodology</p>
@@ -227,7 +146,6 @@ const axes = [
 
   <!-- Results -->
   <section id="results" class="container">
-    <p class="eyebrow">Leaderboard</p>
     <h2>Results</h2>
     <p>
       Results are to be presented. The headline object is the

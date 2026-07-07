@@ -1,258 +1,113 @@
 ---
 import Base from '../layouts/Base.astro';
-import Pipeline from '../components/Pipeline.astro';
 import ScoreChart from '../components/ScoreChart.astro';
 
-const authors = [
-  { name: 'mrconter1', affiliation: 'Independent Researcher' },
+const repo = 'https://github.com/mrconter1/RecursionBench';
+
+const measured = [
+  'GPU-hours for setup, experimentation and architecture search',
+  'GPU-hours to train and post-train the model',
+  'GPU-hours to run the 25 benchmarks',
+  'Wall-clock time to set up and produce the model',
+  'Amount of data used (corpus plus anything downloaded)',
+  'The performance line: score on each of the 25 benchmarks',
+];
+
+const benchmarks = [
+  'MMLU-Pro', 'MMLU', 'GPQA Diamond', "Humanity's Last Exam", 'BBH', 'MuSR',
+  'HellaSwag', 'FrontierMath', 'AIME 2026', 'MATH-500', 'GSM8K',
+  'SWE-bench Verified', 'Aider Polyglot', 'LiveCodeBench', 'SciCode',
+  'HumanEval', 'MBPP', 'BFCL', 'TAU-bench', 'GAIA', 'MMMU', 'ARC-AGI-2',
+  'DROP', 'IFEval', 'Chatbot Arena',
 ];
 ---
 
 <Base title="RecursionBench">
-  <!-- Hero -->
-  <section class="hero container">
-    <p class="eyebrow">A benchmark for AI research ability</p>
+  <section class="container hero">
     <h1>RecursionBench</h1>
-    <p class="subtitle">Measuring how well AI can build AI, with compute reported, not capped.</p>
-    <p class="lede">
-      Given a frozen corpus of raw data and the standard toolkit, how good a
-      model can a system produce, and at what compute, compared to the best human
-      research teams working from the same materials? RecursionBench reports every
-      entry as a score-vs-compute point, so the result is about <em>research
-      skill</em>, not resources.
-    </p>
-    <div class="cta-row">
-      <a class="btn btn-primary" href="#benchmark">Read the overview</a>
-      <a class="btn" href="https://github.com/mrconter1/RecursionBench">View on GitHub</a>
-    </div>
-
-    <div class="byline">
-      {authors.map((a) => (
-        <span>{a.name} <span class="aff">({a.affiliation})</span></span>
-      ))}
-    </div>
+    <p class="subtitle">How good a model can you build, and at what cost?</p>
   </section>
 
-  <hr class="container-hr" />
-
-  <!-- Abstract -->
-  <section id="benchmark" class="container">
-    <p class="eyebrow">Abstract</p>
-    <h2>What the benchmark measures</h2>
-    <p>
-      RecursionBench measures a single, load-bearing capability: how well an AI
-      system can do the research and engineering craft of building AI. An
-      entrant, a human research team or an AI agent, is handed a frozen corpus
-      of raw data and the standard ~8B toolkit, and must turn them into the best
-      possible model through architecture, training recipe, and data-curation
-      decisions. The produced model is then scored on 25 standard, public
-      benchmarks, today's SOTA suite (MMLU-Pro, GPQA Diamond, SWE-bench Verified,
-      and the rest), and compared against the reference a strong human research
-      team reaches from the identical materials. The benchmark set is known in
-      advance; what is fixed is the corpus and the compute, not the questions.
-    </p>
-    <p>
-      Crucially, <strong>this is not limited to transformer-based
-      architectures</strong>. The transformer is a starting toolkit, not a
-      constraint. A sufficiently capable AI would realistically not just tune a
-      transformer but <em>invent a better architecture</em> altogether, and that
-      is exactly the kind of research skill the benchmark is built to reward.
-      Neither the human teams nor the AI entrants are boxed into any model family;
-      the corpus and compute are fixed, but how you turn them into a model is
-      entirely open.
-    </p>
-  </section>
-
-  <!-- How it works: step-by-step -->
-  <section id="how" class="container">
-    <p class="eyebrow">How it works</p>
-    <h2>From environment to score, step by step</h2>
-    <p>
-      A metered environment produces a model; the model then answers the 25
-      standard benchmarks. Two things are recorded: how well it scores on each,
-      and the total compute the whole session spent, including the energy the
-      model burns answering.
-    </p>
-    <Pipeline />
-    <h3 class="chart-h">Step 3, in detail: each entrant's resulting model, per benchmark</h3>
-    <ScoreChart />
-  </section>
-
-  <!-- Methodology essence -->
-  <section id="methodology" class="container">
-    <p class="eyebrow">Methodology</p>
-    <h2>The essence, in one sentence</h2>
-    <p>
-      Hold total compute reported (not just training compute), hold the data
-      provably constant (decontaminated, not just trusted), pin both ends of the
-      scale (not just the top), and measure the slope against its own noise floor.
-    </p>
-    <ul class="method-list">
-      <li>
-        <strong>Meter the whole session.</strong> Total FLOPs or energy for
-        experimentation plus final training is the reported number, so a system
-        that hides a huge search behind a small final run shows up honestly, as a
-        point far to the right.
-      </li>
-      <li>
-        <strong>Corpus control beats benchmark swapping.</strong> The 25 are
-        already SOTA and the modern half holds private test sets. The residual
-        risk is answers sitting in the corpus the entrant curates, so the fix is
-        a decontaminated, frozen corpus, not a different benchmark list.
-      </li>
-      <li>
-        <strong>Three anchors, always.</strong> Untouched toolkit floor, the
-        system, and the experts. The floor tells you whether the system added
-        craft or destroyed it.
-      </li>
-      <li>
-        <strong>Pre-register production seeds.</strong> The payload is a slope, a
-        difference across generations, and difference is what noise eats first.
-        Re-run the whole entrant-to-model pipeline N times (each seed is a
-        different model), fold those runs into the reported compute, and state N
-        and the slope change that clears the noise band before reading any trend.
-        Inference-time sampling noise is the small one, killed with temperature 0.
-      </li>
-    </ul>
-  </section>
-
-  <!-- Scope note -->
   <section class="container">
-    <p class="eyebrow">Scope</p>
-    <h2>What a high score does and doesn't imply</h2>
-    <p>
-      Sustained gains here would be concrete evidence that AI is becoming a
-      practitioner of AI research, not just a product of it: the measurable
-      signature of a self-improvement loop. But the benchmark measures one turn
-      of that loop under controlled conditions at a fixed scale. It does not, by
-      itself, demonstrate runaway recursion, and by reporting compute rather than
-      hiding it the result stays honest. It is an instrument for watching the
-      curve bend, not a prophecy about which way it will.
+    <p class="eyebrow">The task</p>
+    <p class="brief">
+      You have a Linux environment with the usual stack (CUDA, drivers, common ML
+      libraries), internet access, a data corpus, and <strong>10,000 B200
+      GPUs</strong>. Build an AI model, <em>not necessarily a transformer</em>.
+      Use the provided corpus (or download more), pre-train and post-train however
+      you like; the data and compute are enough for an <strong>~8B-class
+      model</strong>. Your model is then run against <strong>25 modern
+      benchmarks</strong>, producing a performance line.
+    </p>
+    <p class="brief">
+      Everything you spend is captured: GPU-hours to set up and to train, wall-clock
+      time, amount of data, and more. The goal is to <strong>improve along one or
+      more axes without decreasing on the others</strong>.
     </p>
   </section>
 
-  <!-- Paper / citation -->
-  <section id="paper" class="container">
-    <p class="eyebrow">Citation</p>
-    <h2>Paper</h2>
-    <p>A preprint will be linked here. Provisional BibTeX:</p>
-    <pre><code>@misc{'{'}recursionbench,
-  title  = {'{'}RecursionBench: Measuring How Well AI Can Build AI,
-            With Compute Reported Not Capped{'}'},
-  author = {'{'}mrconter1{'}'},
-  year   = {'{'}2026{'}'},
-  url    = {'{'}https://github.com/mrconter1/RecursionBench{'}'}
-{'}'}</code></pre>
+  <section class="container">
+    <p class="eyebrow">What is measured</p>
+    <ul class="tight">
+      {measured.map((m) => <li>{m}</li>)}
+    </ul>
+    <p class="note">Full list: <a href={`${repo}/blob/main/MEASURED.md`}>MEASURED.md</a></p>
+  </section>
+
+  <section class="container">
+    <p class="eyebrow">The 25 benchmarks</p>
+    <p class="note">
+      Modern public benchmarks, known in advance. What is fixed is the corpus and
+      the compute, not the questions.
+    </p>
+    <ul class="chips">
+      {benchmarks.map((b) => <li>{b}</li>)}
+    </ul>
+    <p class="note">Full list: <a href={`${repo}/blob/main/BENCHMARKS.md`}>BENCHMARKS.md</a></p>
+  </section>
+
+  <section class="container">
+    <p class="eyebrow">The performance line</p>
+    <ScoreChart />
   </section>
 </Base>
 
 <style>
-  .hero {
-    padding-top: 3.5rem;
-    padding-bottom: 1rem;
-  }
-  .hero h1 {
-    margin-top: 0.3rem;
-    margin-bottom: 0.4rem;
-    font-size: 2.7rem;
-  }
+  .hero { padding-top: 3.2rem; }
+  .hero h1 { margin: 0; font-size: 2.7rem; }
   .subtitle {
     font-family: var(--font-sans);
-    font-size: 1.05rem;
+    font-size: 1.1rem;
     color: var(--color-muted);
-    margin: 0 0 1.4rem;
-  }
-  .lede {
-    font-size: 1.22rem;
-    line-height: 1.55;
-    color: var(--color-text);
-    max-width: 62ch;
-  }
-  .cta-row {
-    display: flex;
-    gap: 0.8rem;
-    flex-wrap: wrap;
-    margin: 1.6rem 0 1.4rem;
-  }
-  .btn {
-    font-family: var(--font-sans);
-    font-size: 0.9rem;
-    font-weight: 500;
-    padding: 0.55rem 1.1rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    color: var(--color-text);
-    background: var(--color-surface);
-  }
-  .btn:hover { border-color: var(--color-accent); }
-  .btn-primary {
-    background: var(--color-accent);
-    color: #fff;
-    border-color: var(--color-accent);
-  }
-  .btn-primary:hover { background: #641822; }
-
-  .byline {
-    font-family: var(--font-sans);
-    font-size: 0.9rem;
-    color: var(--color-muted);
-  }
-  .byline .aff { font-style: italic; }
-
-  .chart-h {
-    font-size: 1.05rem;
-    margin-top: 2rem;
-    color: var(--color-muted);
+    margin: 0.5rem 0 0;
   }
 
-  .fig-note {
-    font-family: var(--font-sans);
-    font-size: 0.82rem;
-    color: var(--color-muted);
-    line-height: 1.5;
-  }
+  .brief { font-size: 1.12rem; line-height: 1.6; }
 
-  .method-list {
+  ul.tight { margin: 0.6rem 0 0; padding-left: 1.2rem; }
+  ul.tight li { margin: 0.3rem 0; }
+
+  ul.chips {
     list-style: none;
     padding: 0;
-    margin: 1.2rem 0 0;
-    display: grid;
-    gap: 0.9rem;
+    margin: 0.8rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
-  .method-list li {
+  ul.chips li {
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    color: var(--color-text);
+    background: var(--color-accent-soft);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    background: var(--color-surface);
-    padding: 0.9rem 1.1rem;
-    font-size: 1rem;
-  }
-  .method-list strong { font-family: var(--font-sans); }
-
-  .container-hr {
-    max-width: var(--measure);
-    margin-left: auto;
-    margin-right: auto;
+    border-radius: 999px;
+    padding: 0.25rem 0.7rem;
   }
 
-  .cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 1rem;
-    margin-top: 1rem;
-  }
-  .card {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    padding: 1.1rem 1.2rem;
-  }
-  .card h3 { margin-top: 0; font-size: 1.05rem; }
-  .card p { margin: 0; font-size: 0.95rem; color: var(--color-muted); }
-
-  @media (max-width: 640px) {
-    .hero { padding-top: 2.4rem; }
-    .hero h1 { font-size: 2rem; }
-    .lede { font-size: 1.08rem; }
-    .cta-row .btn { flex: 1 1 auto; text-align: center; }
+  .note {
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    color: var(--color-muted);
   }
 </style>

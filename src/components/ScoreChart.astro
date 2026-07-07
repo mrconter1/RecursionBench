@@ -14,13 +14,11 @@
 // the bar a top human research team clears from the same toolkit. The two example
 // entrants are made-up produced models that land slightly below it everywhere.
 const models = [
-  { key: 'h', name: 'Best Human Team', color: '#111111', dash: true,  research: null, train: 1800, bench: 40 },
-  { key: 'a', name: 'Model Entrant A', color: '#7a1f2b', dash: false, research: 6200, train: 1700, bench: 41 },
-  { key: 'b', name: 'Model Entrant B', color: '#1f4e5f', dash: false, research: 3400, train: 1500, bench: 38 },
+  { key: 'h', name: 'Best Human Team', color: '#111111', dash: true },
+  { key: 'a', name: 'Model Entrant A', color: '#7a1f2b', dash: false },
+  { key: 'b', name: 'Model Entrant B', color: '#1f4e5f', dash: false },
 ];
 const keys = models.map((m) => m.key);
-const fmt = (n) => n.toLocaleString('en-US');
-const totalHr = (m) => (m.research || 0) + m.train + m.bench;
 
 // h = Best Human Team (real Qwen3-8B-class figures).
 const raw = [
@@ -135,46 +133,10 @@ const pointsFor = (k) => data.map((d, i) => `${x(i)},${y(d[k])}`).join(' ');
   </div>
 
   <figcaption>
-    <strong>Result 1 of 4: the performance line.</strong> Every produced model
-    scored on all 25 benchmarks, normalized and sorted by the Best Human Team
-    (dashed, real Qwen3-8B-class figures). The two example entrants are made-up
-    models that land slightly below the human line; higher and flatter is better.
-    Placeholders until the harness populates them.
+    The performance line. Every produced model scored on all 25 benchmarks,
+    normalized and sorted by the Best Human Team (dashed, real Qwen3-8B-class
+    figures). Example entrants shown below it; higher and flatter is better.
   </figcaption>
-
-  <h4 class="breakdown-h">Results 2-4: the compute breakdown (GPU-hours)</h4>
-  <div class="table-scroll">
-    <table class="breakdown">
-      <thead>
-        <tr>
-          <th>Line</th>
-          <th>Research<br /><small>entrant search</small></th>
-          <th>Train<br /><small>produced model</small></th>
-          <th>Benchmarks<br /><small>eval run</small></th>
-          <th>Total<br /><small>session</small></th>
-        </tr>
-      </thead>
-      <tbody>
-        {models.map((m) => (
-          <tr>
-            <td>
-              <span class="swatch" style={`background:${m.color}`}></span>
-              {m.name}
-            </td>
-            <td>{m.research === null ? '-' : fmt(m.research)}</td>
-            <td>{fmt(m.train)}</td>
-            <td>{fmt(m.bench)}</td>
-            <td><strong>{fmt(totalHr(m))}</strong></td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
-  <p class="fig-note">
-    Research dominates the total, which is the point: the whole session is
-    metered, so a large architecture search shows up honestly as a bigger number.
-    A higher line at a smaller total is what beats the experts.
-  </p>
 </figure>
 
 <style>

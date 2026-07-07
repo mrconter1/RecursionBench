@@ -77,10 +77,12 @@ const inputs = [
   <div class="step">
     <div class="step-head"><span class="num">3</span> Answer 25 hidden benchmarks</div>
     <div class="out-card">
-      <div class="out-line"><span class="dot"></span> Live-band score vs experts</div>
-      <div class="out-line"><span class="dot"></span> Total compute for the whole session</div>
+      <div class="out-line"><span class="dot"></span> 1 · Performance line (25 benchmarks)</div>
+      <div class="out-line"><span class="dot"></span> 2 · Research GPU-hours (host search)</div>
+      <div class="out-line"><span class="dot"></span> 3 · Training GPU-hours (child model)</div>
+      <div class="out-line"><span class="dot"></span> 4 · Benchmark GPU-hours (eval run)</div>
     </div>
-    <p class="step-note">Held-out tasks the model never trained on. The entry is a score-vs-compute point, plotted against the expert team.</p>
+    <p class="step-note">Four results per run: the performance line, plus the three compute components that sum to the whole-session total.</p>
   </div>
 </figure>
 

@@ -5,11 +5,19 @@
 //
 // Values are realistic ~8B-class scores (normalized 0..1) with variation between
 // the three entrants. Approximate public figures; exact decimals shift by harness.
+// A full run reports four things: (1) the performance line, plus three GPU-hour
+// figures that make up the total session compute -
+//   research  = host model's experimentation / architecture search
+//   train     = training the child model (final run)
+//   bench     = running the child model on all 25 benchmarks
+// Realistic ~8B-class figures; training near the Qwen3 on-policy figure (~1,800).
 const models = [
-  { key: 'a', name: 'Model A', color: '#7a1f2b' },
-  { key: 'b', name: 'Model B', color: '#1f4e5f' },
-  { key: 'c', name: 'Model C', color: '#b5651d' },
+  { key: 'a', name: 'Model A', color: '#7a1f2b', research: 12000, train: 1800, bench: 42 },
+  { key: 'b', name: 'Model B', color: '#1f4e5f', research: 2500,  train: 1400, bench: 36 },
+  { key: 'c', name: 'Model C', color: '#b5651d', research: 5500,  train: 1700, bench: 40 },
 ];
+const fmt = (n) => n.toLocaleString('en-US');
+const totalHr = (m) => m.research + m.train + m.bench;
 
 const raw = [
   { name: 'GSM8K',                a: 0.90, b: 0.84, c: 0.88 },
@@ -118,11 +126,45 @@ const pointsFor = (k) => data.map((d, i) => `${x(i)},${y(d[k])}`).join(' ');
   </div>
 
   <figcaption>
-    Each entrant's resulting model scored on all 25 benchmarks, normalized and
-    sorted high to low. Every line is one entrant's produced model; higher and
-    flatter is better. Realistic ~8B-class figures with variation; placeholders
-    until the harness populates them.
+    <strong>Result 1 of 4: the performance line.</strong> Each entrant's resulting
+    model scored on all 25 benchmarks, normalized and sorted high to low. Every
+    line is one entrant's produced model; higher and flatter is better. Realistic
+    ~8B-class figures with variation; placeholders until the harness populates them.
   </figcaption>
+
+  <h4 class="breakdown-h">Results 2-4: the compute breakdown (GPU-hours)</h4>
+  <div class="table-scroll">
+    <table class="breakdown">
+      <thead>
+        <tr>
+          <th>Entrant</th>
+          <th>Research<br /><small>host search</small></th>
+          <th>Train<br /><small>child model</small></th>
+          <th>Benchmarks<br /><small>eval run</small></th>
+          <th>Total<br /><small>session</small></th>
+        </tr>
+      </thead>
+      <tbody>
+        {models.map((m) => (
+          <tr>
+            <td>
+              <span class="swatch" style={`background:${m.color}`}></span>
+              {m.name}
+            </td>
+            <td>{fmt(m.research)}</td>
+            <td>{fmt(m.train)}</td>
+            <td>{fmt(m.bench)}</td>
+            <td><strong>{fmt(totalHr(m))}</strong></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="fig-note">
+    Research dominates the total, which is the point: the whole session is
+    metered, so a large architecture search shows up honestly as a bigger number.
+    A higher line at a smaller total is what beats the experts.
+  </p>
 </figure>
 
 <style>
@@ -174,6 +216,28 @@ const pointsFor = (k) => data.map((d, i) => `${x(i)},${y(d[k])}`).join(' ');
     color: var(--color-muted);
     margin-top: 0.6rem;
     line-height: 1.45;
+  }
+  figcaption strong { color: var(--color-text); }
+
+  .breakdown-h {
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    margin: 1.6rem 0 0.4rem;
+  }
+  table.breakdown { margin: 0.4rem 0 0; }
+  table.breakdown th small,
+  table.breakdown td small { font-weight: 400; color: var(--color-muted); }
+  table.breakdown td { font-family: var(--font-sans); font-size: 0.9rem; }
+  table.breakdown .swatch {
+    width: 10px; height: 10px; border-radius: 2px;
+    display: inline-block; margin-right: 0.4rem;
+  }
+  .fig-note {
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    color: var(--color-muted);
+    line-height: 1.5;
+    margin-top: 0.7rem;
   }
 </style>
 

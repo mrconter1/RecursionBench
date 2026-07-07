@@ -45,9 +45,11 @@ const authors = [
       entrant, a human research team or an AI agent, is handed a frozen corpus
       of raw data and the standard ~8B toolkit, and must turn them into the best
       possible model through architecture, training recipe, and data-curation
-      decisions. The resulting model is scored on 25 held-out benchmarks and
-      compared, expert-relative, against the best human research teams given the
-      identical materials.
+      decisions. The produced model is then scored on 25 standard, public
+      benchmarks, today's SOTA suite (MMLU-Pro, GPQA Diamond, SWE-bench Verified,
+      and the rest), and compared against the reference a strong human research
+      team reaches from the identical materials. The benchmark set is known in
+      advance; what is fixed is the corpus and the compute, not the questions.
     </p>
     <p>
       Crucially, <strong>this is not limited to transformer-based
@@ -66,10 +68,10 @@ const authors = [
     <p class="eyebrow">How it works</p>
     <h2>From environment to score, step by step</h2>
     <p>
-      A metered environment produces a model; the model then answers 25 held-out
-      benchmarks. Two things are recorded: how well it scores on each, and the
-      total compute the whole session spent, including the energy the model burns
-      answering.
+      A metered environment produces a model; the model then answers the 25
+      standard benchmarks. Two things are recorded: how well it scores on each,
+      and the total compute the whole session spent, including the energy the
+      model burns answering.
     </p>
     <Pipeline />
     <h3 class="chart-h">Step 3, in detail: each entrant's resulting model, per benchmark</h3>
@@ -82,8 +84,8 @@ const authors = [
     <h2>The essence, in one sentence</h2>
     <p>
       Hold total compute reported (not just training compute), hold the data
-      provably constant (not just held-out), pin both ends of the scale (not just
-      the top), and measure the slope against its own noise floor.
+      provably constant (decontaminated, not just trusted), pin both ends of the
+      scale (not just the top), and measure the slope against its own noise floor.
     </p>
     <ul class="method-list">
       <li>

@@ -5,23 +5,45 @@ const authors = [
   { name: 'mrconter1', affiliation: 'Independent Researcher' },
 ];
 
+// Expert-relative scoring: 1.0 = par with the expert human team.
 const results = [
-  { model: 'Human baseline', score: '—', note: 'reference' },
+  { model: 'Expert human team', score: '1.00', note: 'reference (par)' },
   { model: 'Frontier LLM (large)', score: 'TBD', note: 'pending eval' },
   { model: 'Frontier LLM (small)', score: 'TBD', note: 'pending eval' },
+];
+
+const axes = [
+  {
+    title: 'Fixed compute',
+    body: 'Every entrant works inside the same compute envelope, so the score reflects skill, not who has more GPUs.',
+  },
+  {
+    title: 'Raw materials',
+    body: 'A fixed raw corpus is provided. The task is what you do with it - architecture, recipe, and data curation.',
+  },
+  {
+    title: 'Hidden evaluation',
+    body: 'The produced model is scored on 25 held-out benchmarks it was never optimized against.',
+  },
+  {
+    title: 'Expert-relative',
+    body: 'Scores are reported against the best human expert team. A score of 1.0 means par with the experts.',
+  },
 ];
 ---
 
 <Base title="RecursionBench">
   <!-- Hero -->
   <section class="hero container">
-    <p class="eyebrow">A reasoning benchmark</p>
+    <p class="eyebrow">A benchmark for AI research ability</p>
     <h1>RecursionBench</h1>
+    <p class="subtitle">Measuring how well AI can build AI, within a fixed compute box.</p>
     <p class="lede">
-      A benchmark for evaluating how well language models reason about
-      <em>recursion</em> - tracing self-referential procedures, unrolling
-      base and recursive cases, and predicting the output of programs that
-      call themselves.
+      Given a fixed pile of compute and a fixed corpus of raw data, how good a
+      model can a system produce - and how does that compare to the best human
+      research teams working from the same materials? RecursionBench holds the
+      compute envelope equal so the result is about <em>research skill</em>,
+      not resources.
     </p>
     <div class="cta-row">
       <a class="btn btn-primary" href="#benchmark">Read the overview</a>
@@ -42,48 +64,57 @@ const results = [
     <p class="eyebrow">Abstract</p>
     <h2>What the benchmark measures</h2>
     <p>
-      Recursion is a fundamental primitive of computation, yet it demands a
-      form of reasoning that is easy to state and hard to execute reliably:
-      holding a call stack in mind, applying a rule to its own output, and
-      terminating at the right condition. RecursionBench presents models with
-      recursively-defined tasks and asks them to predict the result without
-      external execution.
+      RecursionBench measures a single, load-bearing capability: how well an AI
+      system can do the research and engineering craft of building AI. An
+      entrant is handed a fixed compute budget and a fixed corpus of raw data,
+      and must turn them into the best possible model - through architecture,
+      training recipe, and data-curation decisions - inside that same box. The
+      resulting model is then scored on 25 held-out benchmarks and compared,
+      expert-relative, against the best human research teams given the identical
+      materials.
     </p>
     <p>
-      Each item isolates a specific difficulty axis - recursion depth,
-      branching factor, mutual recursion, and accumulation - so that failures
-      can be attributed to a concrete mechanism rather than surface-level
-      pattern matching.
+      Because compute is held constant, the score isolates skill rather than
+      scale. A score of <code>1.0</code> means par with the expert team;
+      above <code>1.0</code> means the system did more with the same box than
+      the experts could.
     </p>
 
     <blockquote>
-      This site is a scaffold. Replace the placeholder copy with the paper
-      abstract, task taxonomy, and evaluation protocol as the work matures.
+      The point is not the score on any single run. It is the slope: run the
+      benchmark generation over generation and the shape of the curve reveals
+      whether AI's ability to build AI is accelerating, holding, or decaying -
+      an empirical question the benchmark answers rather than assumes.
     </blockquote>
   </section>
 
-  <!-- Task axes -->
+  <!-- Design axes -->
   <section class="container">
-    <p class="eyebrow">Task taxonomy</p>
-    <h2>Difficulty axes</h2>
+    <p class="eyebrow">Design</p>
+    <h2>Why it is built this way</h2>
     <div class="cards">
-      <article class="card">
-        <h3>Depth</h3>
-        <p>How far the model must unroll before reaching a base case.</p>
-      </article>
-      <article class="card">
-        <h3>Branching</h3>
-        <p>Multiple recursive calls per step, as in tree recursion.</p>
-      </article>
-      <article class="card">
-        <h3>Mutual recursion</h3>
-        <p>Two or more procedures defined in terms of one another.</p>
-      </article>
-      <article class="card">
-        <h3>Accumulation</h3>
-        <p>State threaded through calls via accumulators or folds.</p>
-      </article>
+      {axes.map((a) => (
+        <article class="card">
+          <h3>{a.title}</h3>
+          <p>{a.body}</p>
+        </article>
+      ))}
     </div>
+  </section>
+
+  <!-- Scope note -->
+  <section class="container">
+    <p class="eyebrow">Scope</p>
+    <h2>What a high score does and doesn't imply</h2>
+    <p>
+      Sustained gains here would be concrete evidence that AI is becoming a
+      practitioner of AI research, not just a product of it - the measurable
+      signature of a self-improvement loop. But the benchmark measures one turn
+      of that loop under controlled conditions at a fixed scale. It does not, by
+      itself, demonstrate runaway recursion, and it deliberately caps compute so
+      the result stays honest. It is an instrument for watching the curve bend,
+      not a prophecy about which way it will.
+    </p>
   </section>
 
   <!-- Results -->
@@ -94,7 +125,7 @@ const results = [
     <div class="table-scroll">
       <table>
         <thead>
-          <tr><th>Model</th><th>Score</th><th>Notes</th></tr>
+          <tr><th>System</th><th>Score</th><th>Notes</th></tr>
         </thead>
         <tbody>
           {results.map((r) => (
@@ -115,7 +146,8 @@ const results = [
     <h2>Paper</h2>
     <p>A preprint will be linked here. Provisional BibTeX:</p>
     <pre><code>@misc{'{'}recursionbench,
-  title  = {'{'}RecursionBench: Evaluating Recursive Reasoning in LLMs{'}'},
+  title  = {'{'}RecursionBench: Measuring How Well AI Can Build AI
+            Within a Fixed Compute Box{'}'},
   author = {'{'}mrconter1{'}'},
   year   = {'{'}2026{'}'},
   url    = {'{'}https://github.com/mrconter1/RecursionBench{'}'}
@@ -130,13 +162,20 @@ const results = [
   }
   .hero h1 {
     margin-top: 0.3rem;
+    margin-bottom: 0.4rem;
     font-size: 2.7rem;
+  }
+  .subtitle {
+    font-family: var(--font-sans);
+    font-size: 1.05rem;
+    color: var(--color-muted);
+    margin: 0 0 1.4rem;
   }
   .lede {
     font-size: 1.22rem;
     line-height: 1.55;
     color: var(--color-text);
-    max-width: 60ch;
+    max-width: 62ch;
   }
   .cta-row {
     display: flex;

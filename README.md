@@ -1,7 +1,11 @@
 # RecursionBench
 
-A benchmark for evaluating recursive reasoning in language models, and its
-research website.
+Measuring how well AI can build AI, within a fixed compute box.
+
+A benchmark for AI research ability: given a fixed compute budget and a fixed
+corpus of raw data, how good a model can a system produce - scored on held-out
+benchmarks and compared, expert-relative, against the best human research
+teams. This repo holds the benchmark and its research website.
 
 The site is a static [Astro](https://astro.build) project (light, academic
 theme).
@@ -21,5 +25,5 @@ Configured for zero-config static hosting on Vercel (Astro static output).
 
 ## Status
 
-Placeholder content. Replace the abstract, task taxonomy, leaderboard, and
+Placeholder content. Replace the abstract, design axes, leaderboard, and
 citation on the landing page as the benchmark develops.

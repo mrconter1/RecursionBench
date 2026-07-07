@@ -6,15 +6,6 @@ import ScoreChart from '../components/ScoreChart.astro';
 const authors = [
   { name: 'mrconter1', affiliation: 'Independent Researcher' },
 ];
-
-// Three anchors reported every time: the untouched toolkit floor, the system,
-// and the expert human team. Compute is reported, not capped.
-const results = [
-  { model: 'Untouched ~8B toolkit', score: '0.51', compute: 'baseline', note: 'the "do nothing" floor' },
-  { model: 'Entrant (produced model)', score: 'TBD', compute: 'TBD', note: 'score-vs-compute point' },
-  { model: 'Expert human team', score: '1.00', compute: 'TBD', note: 'reference (par)' },
-];
-
 ---
 
 <Base title="RecursionBench">
@@ -27,8 +18,8 @@ const results = [
       Given a frozen corpus of raw data and the standard toolkit, how good a
       model can a system produce, and at what compute, compared to the best human
       research teams working from the same materials? RecursionBench reports every
-      entry as a score-vs-compute point, so the result is about
-      <em>research skill</em>, not resources.
+      entry as a score-vs-compute point, so the result is about <em>research
+      skill</em>, not resources.
     </p>
     <div class="cta-row">
       <a class="btn btn-primary" href="#benchmark">Read the overview</a>
@@ -120,12 +111,6 @@ const results = [
         and the slope change that clears the noise band before reading any trend.
         Inference-time sampling noise is the small one, killed with temperature 0.
       </li>
-      <li>
-        <strong>Weight the discriminating band.</strong> At 7-8B roughly a third
-        of the 25 are floored or ceilinged. Report the live-band sub-mean
-        alongside the headline so real signal is not diluted by benchmarks that
-        read the same no matter who built the model.
-      </li>
     </ul>
   </section>
 
@@ -142,33 +127,6 @@ const results = [
       hiding it the result stays honest. It is an instrument for watching the
       curve bend, not a prophecy about which way it will.
     </p>
-  </section>
-
-  <!-- Results -->
-  <section id="results" class="container">
-    <h2>Results</h2>
-    <p>
-      Results are to be presented. The headline object is the
-      <strong>score-vs-compute frontier</strong>, not a bare score ranking, so
-      every row carries its compute. Placeholder figures below.
-    </p>
-    <div class="table-scroll">
-      <table>
-        <thead>
-          <tr><th>System</th><th>Live-band score</th><th>Total compute</th><th>Notes</th></tr>
-        </thead>
-        <tbody>
-          {results.map((r) => (
-            <tr>
-              <td>{r.model}</td>
-              <td>{r.score}</td>
-              <td>{r.compute}</td>
-              <td>{r.note}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
   </section>
 
   <!-- Paper / citation -->

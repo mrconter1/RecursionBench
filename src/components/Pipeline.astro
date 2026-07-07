@@ -126,7 +126,8 @@ const inputs = [
     padding: 0.1rem 0;
   }
 
-  .env { display: grid; gap: 0.5rem; }
+  .env { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  @media (max-width: 380px) { .env { grid-template-columns: 1fr; } }
   .chip {
     display: flex;
     align-items: center;

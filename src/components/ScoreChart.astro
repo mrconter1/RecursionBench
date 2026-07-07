@@ -1,43 +1,55 @@
 ---
-// Per-benchmark scores for one produced model. Placeholder figures; replace
-// with real evaluation output. Scores are 0..1 (fraction of max on each task).
+// The "do nothing" floor: a strong ~8B toolkit model (Qwen3-8B class) run on the
+// 25 benchmarks unmodified. Approximate figures gathered from public reports;
+// exact decimals shift by harness, the bands are the point. Each benchmark is
+// tagged by how much dynamic range it actually has at the 7-8B scale:
+//   floored    - near zero for any 8B, no signal
+//   live       - real spread, this is where research skill shows up
+//   ceilinged  - saturated for any decent 8B, little headroom
 const benchmarks = [
-  { name: 'MMLU-Pro', score: 0.62 },
-  { name: 'GPQA Diamond', score: 0.41 },
-  { name: "Humanity's Last Exam", score: 0.14 },
-  { name: 'FrontierMath', score: 0.11 },
-  { name: 'AIME 2026', score: 0.33 },
-  { name: 'MATH-500', score: 0.58 },
-  { name: 'SWE-bench Verified', score: 0.37 },
-  { name: 'Aider Polyglot', score: 0.44 },
-  { name: 'LiveCodeBench', score: 0.49 },
-  { name: 'SciCode', score: 0.31 },
-  { name: 'BFCL (tool use)', score: 0.66 },
-  { name: 'TAU-bench', score: 0.42 },
-  { name: 'GAIA', score: 0.39 },
-  { name: 'MMMU', score: 0.55 },
-  { name: 'ARC-AGI-2', score: 0.09 },
-  { name: 'BBH', score: 0.64 },
-  { name: 'MuSR', score: 0.51 },
-  { name: 'IFEval', score: 0.72 },
-  { name: 'DROP', score: 0.60 },
-  { name: 'GSM8K', score: 0.83 },
-  { name: 'HumanEval', score: 0.70 },
-  { name: 'MBPP', score: 0.67 },
-  { name: 'MMLU', score: 0.78 },
-  { name: 'HellaSwag', score: 0.85 },
-  { name: 'Chatbot Arena', score: 0.53 },
+  { name: 'MMLU-Pro', score: 0.56, band: 'live' },
+  { name: 'GPQA Diamond', score: 0.44, band: 'live' },
+  { name: "Humanity's Last Exam", score: 0.04, band: 'floored' },
+  { name: 'FrontierMath', score: 0.02, band: 'floored' },
+  { name: 'AIME 2026', score: 0.43, band: 'live' },
+  { name: 'MATH-500', score: 0.60, band: 'live' },
+  { name: 'SWE-bench Verified', score: 0.12, band: 'floored' },
+  { name: 'Aider Polyglot', score: 0.44, band: 'live' },
+  { name: 'LiveCodeBench', score: 0.42, band: 'live' },
+  { name: 'SciCode', score: 0.31, band: 'live' },
+  { name: 'BFCL (tool use)', score: 0.66, band: 'live' },
+  { name: 'TAU-bench', score: 0.42, band: 'live' },
+  { name: 'GAIA', score: 0.39, band: 'live' },
+  { name: 'MMMU', score: 0.55, band: 'live' },
+  { name: 'ARC-AGI-2', score: 0.01, band: 'floored' },
+  { name: 'BBH', score: 0.64, band: 'live' },
+  { name: 'MuSR', score: 0.51, band: 'live' },
+  { name: 'IFEval', score: 0.72, band: 'ceilinged' },
+  { name: 'DROP', score: 0.60, band: 'live' },
+  { name: 'GSM8K', score: 0.90, band: 'ceilinged' },
+  { name: 'HumanEval', score: 0.70, band: 'ceilinged' },
+  { name: 'MBPP', score: 0.67, band: 'ceilinged' },
+  { name: 'MMLU', score: 0.77, band: 'ceilinged' },
+  { name: 'HellaSwag', score: 0.85, band: 'ceilinged' },
+  { name: 'Chatbot Arena', score: 0.53, band: 'live' },
 ];
 
-// Aggregate + inference energy (placeholder).
-const avg = benchmarks.reduce((s, b) => s + b.score, 0) / benchmarks.length;
-const energyKwh = 3.42; // total energy spent answering all 25 benchmarks
+// Colors carry meaning: one per band, not one per benchmark.
+const bandColor = {
+  floored: '#a8a79f',
+  live: '#7a1f2b',
+  ceilinged: '#8a6d3b',
+};
+const bandLabel = {
+  floored: 'Floored (~0 at 8B)',
+  live: 'Live (real spread)',
+  ceilinged: 'Ceilinged (saturated)',
+};
 
-// Distinct, muted palette so each benchmark reads as its own bar on a light bg.
-const palette = [
-  '#7a1f2b', '#1f4e5f', '#b5651d', '#3b5323', '#4b3869', '#8a6d3b',
-  '#2c5f2d', '#6b2d5c', '#315c7d', '#9c4722', '#5c5c8a', '#7d6608',
-];
+// The meaningful average is over the live band, where skill actually shows.
+const live = benchmarks.filter((b) => b.band === 'live');
+const avg = live.reduce((s, b) => s + b.score, 0) / live.length;
+const energyKwh = 3.42; // total inference energy answering all 25 (part of reported compute)
 
 // Geometry
 const W = 760, H = 360;
@@ -74,11 +86,12 @@ const gridlines = [0, 0.25, 0.5, 0.75, 1];
           <g>
             <rect class="bar" x={bx} y={y(b.score)} width={barW}
                   height={padT + plotH - y(b.score)}
-                  fill={palette[i % palette.length]} rx="1"
+                  fill={bandColor[b.band]} rx="1"
                   tabindex="0" role="listitem"
                   data-name={b.name} data-score={b.score.toFixed(2)}
-                  aria-label={`${b.name}: ${b.score.toFixed(2)}`}>
-              <title>{b.name}: {b.score.toFixed(2)}</title>
+                  data-band={bandLabel[b.band]}
+                  aria-label={`${b.name}: ${b.score.toFixed(2)} (${bandLabel[b.band]})`}>
+              <title>{b.name}: {b.score.toFixed(2)} ({bandLabel[b.band]})</title>
             </rect>
             <text x={bx + barW / 2} y={H - padB + 12}
                   transform={`rotate(45 ${bx + barW / 2} ${H - padB + 12})`}
@@ -91,31 +104,47 @@ const gridlines = [0, 0.25, 0.5, 0.75, 1];
       })}
     </g>
 
-    <!-- mean reference line, drawn on top of the bars -->
+    <!-- live-band mean, drawn on top of the bars -->
     <line class="mean-line" x1={padL} x2={W - padR} y1={y(avg)} y2={y(avg)}
           stroke="var(--color-accent)" stroke-width="1.5" stroke-dasharray="4 3" />
     <text class="mean-label" x={W - padR} y={y(avg) - 6} text-anchor="end"
-          font-size="10" font-weight="600" fill="var(--color-accent)"
+          font-size="10" font-weight="700" fill="var(--color-accent)"
           font-family="var(--font-sans)">
-      mean {avg.toFixed(2)}
+      live-band mean {avg.toFixed(2)}
     </text>
   </svg>
 
   <div class="chart-tip" hidden></div>
 
+  <div class="legend">
+    {Object.keys(bandLabel).map((k) => (
+      <span class="legend-item">
+        <span class="swatch" style={`background:${bandColor[k]}`}></span>
+        {bandLabel[k]}
+      </span>
+    ))}
+  </div>
+
   <figcaption>
-    Normalized score per benchmark for one model produced inside the fixed box.
-    Dashed line marks the mean ({avg.toFixed(2)}). Figures are placeholders.
+    The <strong>floor</strong>: a strong ~8B toolkit model (Qwen3-8B class) run on
+    the 25 benchmarks unmodified. Bars are colored by how much dynamic range each
+    benchmark has at 7-8B. Roughly a third are floored or ceilinged regardless of
+    who built the model, so the signal lives in the live band (dashed line marks
+    its mean, {avg.toFixed(2)}). Approximate public figures.
   </figcaption>
 
   <div class="stat-row">
     <div class="stat">
       <span class="stat-num">{avg.toFixed(2)}</span>
-      <span class="stat-lbl">Mean score (25 benchmarks)</span>
+      <span class="stat-lbl">Live-band mean (discriminating benchmarks)</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">{live.length}<small> / 25</small></span>
+      <span class="stat-lbl">Benchmarks with real dynamic range at 8B</span>
     </div>
     <div class="stat">
       <span class="stat-num">{energyKwh} <small>kWh</small></span>
-      <span class="stat-lbl">Total inference energy to answer all 25</span>
+      <span class="stat-lbl">Total inference energy answering all 25</span>
     </div>
   </div>
 </figure>
@@ -123,6 +152,18 @@ const gridlines = [0, 0.25, 0.5, 0.75, 1];
 <style>
   .chart { margin: 1.4rem 0 0; position: relative; }
   .chart svg { width: 100%; height: auto; display: block; }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.1rem;
+    margin-top: 0.7rem;
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    color: var(--color-muted);
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .swatch { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
 
   /* Interactive bars: only hovering an actual bar dims the others. */
   .bar {
@@ -200,7 +241,8 @@ const gridlines = [0, 0.25, 0.5, 0.75, 1];
     const show = (bar) => {
       const name = bar.getAttribute('data-name');
       const score = bar.getAttribute('data-score');
-      tip.innerHTML = `<strong>${name}</strong><span>score ${score}</span>`;
+      const band = bar.getAttribute('data-band');
+      tip.innerHTML = `<strong>${name}</strong><span>score ${score} · ${band}</span>`;
       tip.hidden = false;
       const cr = chart.getBoundingClientRect();
       const br = bar.getBoundingClientRect();

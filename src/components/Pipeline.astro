@@ -2,8 +2,8 @@
 // Small inline-SVG glyphs so the figure stays self-contained (no external assets).
 const inputs = [
   {
-    label: 'Humans',
-    sub: 'expert researchers',
+    label: 'Researchers',
+    sub: 'human experts or AI agents',
     icon: '<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/>',
   },
   {
@@ -46,7 +46,7 @@ const inputs = [
         </div>
       ))}
     </div>
-    <p class="step-note">A well-provisioned box: the same GPUs, and easy access to the standard ingredients for a strong 7B model. The constraint is fixed, so the score is about skill.</p>
+    <p class="step-note">A well-provisioned box with easy access to the standard ingredients for a strong ~8B model. Compute is metered across the whole session, so the score is about skill, not scale.</p>
   </div>
 
   <div class="arrow" aria-hidden="true">→</div>
@@ -65,7 +65,7 @@ const inputs = [
       </div>
       <div>
         <strong>Model, performance N</strong>
-        <span>built inside the fixed compute box</span>
+        <span>experimentation + final training, all metered</span>
       </div>
     </div>
     <p class="step-note">Architecture, training recipe, and data curation, all within the same budget.</p>
@@ -77,10 +77,10 @@ const inputs = [
   <div class="step">
     <div class="step-head"><span class="num">3</span> Answer 25 hidden benchmarks</div>
     <div class="out-card">
-      <div class="out-line"><span class="dot"></span> Score per benchmark</div>
-      <div class="out-line"><span class="dot"></span> Total inference energy used</div>
+      <div class="out-line"><span class="dot"></span> Live-band score vs experts</div>
+      <div class="out-line"><span class="dot"></span> Total compute for the whole session</div>
     </div>
-    <p class="step-note">Held-out tasks the model never trained on, plus the energy spent answering them.</p>
+    <p class="step-note">Held-out tasks the model never trained on. The entry is a score-vs-compute point, plotted against the expert team.</p>
   </div>
 </figure>
 

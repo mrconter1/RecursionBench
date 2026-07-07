@@ -8,7 +8,7 @@ export interface Props {
 
 const {
   title,
-  description = 'RecursionBench: measuring how well AI can build AI, within a fixed compute box.',
+  description = 'RecursionBench: measuring how well AI can build AI, with compute reported, not capped. Any architecture, human or AI entrants.',
 } = Astro.props;
 ---
 
@@ -28,6 +28,7 @@ const {
         <nav class="site-nav">
           <a href="/#benchmark">Benchmark</a>
           <a href="/#how">How it works</a>
+          <a href="/#methodology">Methodology</a>
           <a href="/#results">Results</a>
           <a href="/#paper">Paper</a>
           <a href="https://github.com/mrconter1/RecursionBench">GitHub</a>

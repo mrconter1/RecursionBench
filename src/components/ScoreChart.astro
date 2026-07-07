@@ -7,52 +7,56 @@
 // the three entrants. Approximate public figures; exact decimals shift by harness.
 // A full run reports four things: (1) the performance line, plus three GPU-hour
 // figures that make up the total session compute -
-//   research  = host model's experimentation / architecture search
-//   train     = training the child model (final run)
-//   bench     = running the child model on all 25 benchmarks
+//   research  = the entrant's experimentation / architecture search
+//   train     = training the produced model (final run)
+//   bench     = running the produced model on all 25 benchmarks
 // Realistic ~8B-class figures; training near the Qwen3 on-policy figure (~1,800).
+// The "Best Human Team" reference is a real strong ~8B model (Qwen3-8B class):
+// that is the bar a top human research team clears from the same toolkit. The
+// three entrants are hypothetical produced models with variation.
 const models = [
-  { key: 'a', name: 'Model A', color: '#7a1f2b', research: 12000, train: 1800, bench: 42 },
-  { key: 'b', name: 'Model B', color: '#1f4e5f', research: 2500,  train: 1400, bench: 36 },
-  { key: 'c', name: 'Model C', color: '#b5651d', research: 5500,  train: 1700, bench: 40 },
+  { key: 'h', name: 'Best Human Team', color: '#111111', dash: true,  research: 8000,  train: 1800, bench: 40 },
+  { key: 'a', name: 'Entrant A',       color: '#7a1f2b', dash: false, research: 12000, train: 1800, bench: 42 },
+  { key: 'b', name: 'Entrant B',       color: '#1f4e5f', dash: false, research: 2500,  train: 1400, bench: 36 },
+  { key: 'c', name: 'Entrant C',       color: '#b5651d', dash: false, research: 5500,  train: 1700, bench: 40 },
 ];
+const keys = models.map((m) => m.key);
 const fmt = (n) => n.toLocaleString('en-US');
 const totalHr = (m) => m.research + m.train + m.bench;
 
+// h = Best Human Team (real Qwen3-8B-class figures); a/b/c = entrant variation.
 const raw = [
-  { name: 'GSM8K',                a: 0.90, b: 0.84, c: 0.88 },
-  { name: 'HellaSwag',           a: 0.85, b: 0.80, c: 0.82 },
-  { name: 'MMLU',                a: 0.77, b: 0.68, c: 0.72 },
-  { name: 'IFEval',              a: 0.72, b: 0.68, c: 0.74 },
-  { name: 'HumanEval',           a: 0.70, b: 0.60, c: 0.66 },
-  { name: 'MBPP',                a: 0.67, b: 0.58, c: 0.63 },
-  { name: 'BFCL (tool use)',     a: 0.66, b: 0.50, c: 0.58 },
-  { name: 'BBH',                 a: 0.64, b: 0.52, c: 0.58 },
-  { name: 'MATH-500',            a: 0.60, b: 0.40, c: 0.52 },
-  { name: 'DROP',                a: 0.60, b: 0.55, c: 0.58 },
-  { name: 'MMLU-Pro',            a: 0.56, b: 0.44, c: 0.50 },
-  { name: 'MMMU',                a: 0.55, b: 0.45, c: 0.50 },
-  { name: 'Chatbot Arena',       a: 0.53, b: 0.45, c: 0.49 },
-  { name: 'MuSR',                a: 0.51, b: 0.42, c: 0.47 },
-  { name: 'GPQA Diamond',        a: 0.44, b: 0.32, c: 0.38 },
-  { name: 'Aider Polyglot',      a: 0.44, b: 0.20, c: 0.32 },
-  { name: 'AIME 2026',           a: 0.43, b: 0.12, c: 0.25 },
-  { name: 'LiveCodeBench',       a: 0.42, b: 0.18, c: 0.30 },
-  { name: 'TAU-bench',           a: 0.42, b: 0.28, c: 0.35 },
-  { name: 'GAIA',                a: 0.39, b: 0.25, c: 0.32 },
-  { name: 'SciCode',             a: 0.31, b: 0.15, c: 0.22 },
-  { name: 'SWE-bench Verified',  a: 0.12, b: 0.05, c: 0.08 },
-  { name: "Humanity's Last Exam",a: 0.04, b: 0.03, c: 0.03 },
-  { name: 'FrontierMath',        a: 0.02, b: 0.01, c: 0.02 },
-  { name: 'ARC-AGI-2',           a: 0.01, b: 0.01, c: 0.01 },
+  { name: 'GSM8K',                h: 0.92, a: 0.90, b: 0.84, c: 0.88 },
+  { name: 'HellaSwag',           h: 0.87, a: 0.85, b: 0.80, c: 0.82 },
+  { name: 'MMLU',                h: 0.78, a: 0.77, b: 0.68, c: 0.72 },
+  { name: 'IFEval',              h: 0.83, a: 0.72, b: 0.68, c: 0.74 },
+  { name: 'HumanEval',           h: 0.85, a: 0.70, b: 0.60, c: 0.66 },
+  { name: 'MBPP',                h: 0.72, a: 0.67, b: 0.58, c: 0.63 },
+  { name: 'BFCL (tool use)',     h: 0.68, a: 0.66, b: 0.50, c: 0.58 },
+  { name: 'BBH',                 h: 0.68, a: 0.64, b: 0.52, c: 0.58 },
+  { name: 'MATH-500',            h: 0.97, a: 0.60, b: 0.40, c: 0.52 },
+  { name: 'DROP',                h: 0.62, a: 0.60, b: 0.55, c: 0.58 },
+  { name: 'MMLU-Pro',            h: 0.58, a: 0.56, b: 0.44, c: 0.50 },
+  { name: 'MMMU',                h: 0.58, a: 0.55, b: 0.45, c: 0.50 },
+  { name: 'Chatbot Arena',       h: 0.55, a: 0.53, b: 0.45, c: 0.49 },
+  { name: 'MuSR',                h: 0.53, a: 0.51, b: 0.42, c: 0.47 },
+  { name: 'GPQA Diamond',        h: 0.47, a: 0.44, b: 0.32, c: 0.38 },
+  { name: 'Aider Polyglot',      h: 0.48, a: 0.44, b: 0.20, c: 0.32 },
+  { name: 'AIME 2026',           h: 0.67, a: 0.43, b: 0.12, c: 0.25 },
+  { name: 'LiveCodeBench',       h: 0.57, a: 0.42, b: 0.18, c: 0.30 },
+  { name: 'TAU-bench',           h: 0.45, a: 0.42, b: 0.28, c: 0.35 },
+  { name: 'GAIA',                h: 0.42, a: 0.39, b: 0.25, c: 0.32 },
+  { name: 'SciCode',             h: 0.35, a: 0.31, b: 0.15, c: 0.22 },
+  { name: 'SWE-bench Verified',  h: 0.15, a: 0.12, b: 0.05, c: 0.08 },
+  { name: "Humanity's Last Exam",h: 0.05, a: 0.04, b: 0.03, c: 0.03 },
+  { name: 'FrontierMath',        h: 0.03, a: 0.02, b: 0.01, c: 0.02 },
+  { name: 'ARC-AGI-2',           h: 0.02, a: 0.01, b: 0.01, c: 0.01 },
 ];
 
-// Sort high-to-low by the mean of the three entrants.
+// Sort high-to-low by the mean across all lines.
 const data = [...raw].sort(
-  (p, q) => (q.a + q.b + q.c) - (p.a + p.b + p.c)
+  (p, q) => keys.reduce((s, k) => s + q[k], 0) - keys.reduce((s, k) => s + p[k], 0)
 );
-
-const meanOf = (k) => data.reduce((s, d) => s + d[k], 0) / data.length;
 
 // Geometry
 const W = 760, H = 340;
@@ -91,14 +95,15 @@ const pointsFor = (k) => data.map((d, i) => `${x(i)},${y(d[k])}`).join(' ');
       </text>
     ))}
 
-    <!-- one line per entrant -->
+    <!-- one line per entrant, plus the Best Human Team reference -->
     <g class="lines">
       {models.map((m) => (
         <g class="line-group" data-model={m.name}>
           <polyline class="hit" points={pointsFor(m.key)}
                     fill="none" stroke="transparent" stroke-width="14" />
           <polyline class="line" points={pointsFor(m.key)}
-                    fill="none" stroke={m.color} stroke-width="2"
+                    fill="none" stroke={m.color} stroke-width={m.dash ? 2.4 : 2}
+                    stroke-dasharray={m.dash ? '6 4' : undefined}
                     stroke-linejoin="round" stroke-linecap="round" />
           {data.map((d, i) => (
             <circle class="pt" cx={x(i)} cy={y(d[m.key])} r="2.6"
@@ -118,15 +123,15 @@ const pointsFor = (k) => data.map((d, i) => `${x(i)},${y(d[k])}`).join(' ');
 
   <div class="legend">
     {models.map((m) => (
-      <span class="legend-item">
+      <span class="legend-item" data-model={m.name} tabindex="0">
         <span class="swatch" style={`background:${m.color}`}></span>
-        {m.name} <span class="legend-mean">mean {meanOf(m.key).toFixed(2)}</span>
+        {m.name}
       </span>
     ))}
   </div>
 
   <figcaption>
-    <strong>Result 1 of 4: the performance line.</strong> Each entrant's resulting
+    <strong>Result 1 of 4: the performance line.</strong> Each entrant's produced
     model scored on all 25 benchmarks, normalized and sorted high to low. Every
     line is one entrant's produced model; higher and flatter is better. Realistic
     ~8B-class figures with variation; placeholders until the harness populates them.
@@ -137,9 +142,9 @@ const pointsFor = (k) => data.map((d, i) => `${x(i)},${y(d[k])}`).join(' ');
     <table class="breakdown">
       <thead>
         <tr>
-          <th>Entrant</th>
-          <th>Research<br /><small>host search</small></th>
-          <th>Train<br /><small>child model</small></th>
+          <th>Line</th>
+          <th>Research<br /><small>entrant search</small></th>
+          <th>Train<br /><small>produced model</small></th>
           <th>Benchmarks<br /><small>eval run</small></th>
           <th>Total<br /><small>session</small></th>
         </tr>
@@ -180,14 +185,22 @@ const pointsFor = (k) => data.map((d, i) => `${x(i)},${y(d[k])}`).join(' ');
     font-size: 0.82rem;
     color: var(--color-text);
   }
-  .legend-item { display: inline-flex; align-items: center; gap: 0.4rem; }
-  .legend-mean { color: var(--color-muted); }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    cursor: pointer;
+    outline: none;
+  }
+  .legend-item:hover, .legend-item:focus-visible { color: var(--color-accent); }
   .swatch { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
 
-  /* Interactive lines: hovering one entrant dims the others. */
+  /* Interactive lines: hovering a line, or a legend item, isolates it. */
   .line-group { transition: opacity 0.12s ease; }
   .lines:hover .line-group { opacity: 0.22; }
   .lines .line-group:hover { opacity: 1; }
+  .lines.isolate .line-group { opacity: 0.18; }
+  .lines.isolate .line-group.active { opacity: 1; }
   .hit { cursor: pointer; }
   .pt { cursor: pointer; outline: none; transition: r 0.1s ease; }
   .pt:hover, .pt:focus-visible { r: 4.5; }
@@ -265,6 +278,29 @@ const pointsFor = (k) => data.map((d, i) => `${x(i)},${y(d[k])}`).join(' ');
       pt.addEventListener('focus', () => show(pt));
       pt.addEventListener('mouseleave', hide);
       pt.addEventListener('blur', hide);
+    });
+
+    // Hovering (or focusing) a legend label highlights its line in the graph.
+    const lines = chart.querySelector('.lines');
+    const groups = chart.querySelectorAll('.line-group');
+    const isolate = (name) => {
+      if (!lines) return;
+      lines.classList.add('isolate');
+      groups.forEach((g) =>
+        g.classList.toggle('active', g.getAttribute('data-model') === name)
+      );
+    };
+    const clear = () => {
+      if (!lines) return;
+      lines.classList.remove('isolate');
+      groups.forEach((g) => g.classList.remove('active'));
+    };
+    chart.querySelectorAll('.legend-item').forEach((li) => {
+      const name = li.getAttribute('data-model');
+      li.addEventListener('mouseenter', () => isolate(name));
+      li.addEventListener('focus', () => isolate(name));
+      li.addEventListener('mouseleave', clear);
+      li.addEventListener('blur', clear);
     });
   });
 </script>

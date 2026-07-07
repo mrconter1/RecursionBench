@@ -29,8 +29,7 @@ building AI. The entrant can be a **human research team or an AI agent**, and
 ```
   ┌─────────────────────────────────────────────┐
   │ 1. THE METERED ENVIRONMENT                    │
-  │    • Researchers (human experts OR AI agents) │
-  │    • Time                                     │
+  │    • Entrant (human team OR AI agent)         │
   │    • Training hardware (N GPUs)               │
   │    • ~8B toolkit (standard datasets, recipes) │
   │    • Internet (frozen raw corpus)             │
@@ -47,9 +46,11 @@ building AI. The entrant can be a **human research team or an AI agent**, and
                           │
                           ▼
   ┌─────────────────────────────────────────────┐
-  │ 3. ANSWER 25 HIDDEN BENCHMARKS                │
-  │    → live-band score vs experts               │
-  │    → total compute for the whole session      │
+  │ 3. FOUR RESULTS PER RUN                       │
+  │    1 → performance line (25 benchmarks)       │
+  │    2 → research GPU-hours (entrant search)    │
+  │    3 → training GPU-hours (produced model)    │
+  │    4 → benchmark GPU-hours (eval run)         │
   └─────────────────────────────────────────────┘
 ```
 

@@ -11,7 +11,7 @@ const authors = [
 // and the expert human team. Compute is reported, not capped.
 const results = [
   { model: 'Untouched ~8B toolkit', score: '0.51', compute: 'baseline', note: 'the "do nothing" floor' },
-  { model: 'Entrant system', score: 'TBD', compute: 'TBD', note: 'score-vs-compute point' },
+  { model: 'Entrant (produced model)', score: 'TBD', compute: 'TBD', note: 'score-vs-compute point' },
   { model: 'Expert human team', score: '1.00', compute: 'TBD', note: 'reference (par)' },
 ];
 
@@ -98,23 +98,6 @@ const axes = [
       the corpus and compute are fixed, but how you turn them into a model is
       entirely open.
     </p>
-    <p>
-      Compute is <em>reported, not capped</em>. Every entry is a pair, score and
-      total compute spent across the whole session, so each entrant is a point on
-      a score-vs-compute plane. The expert team is just another point; beating it
-      means landing above and to the left, more score for equal-or-less compute.
-      A score of <code>1.0</code> means par with the experts. This turns the
-      search-versus-commit tradeoff, the researcher's real dilemma, into part of
-      what is scored, and it gives the energy metric a job: compute is the
-      currency of the whole benchmark.
-    </p>
-
-    <blockquote>
-      The point is not the score on any single run. It is the slope: run the
-      benchmark generation over generation and the shape of the curve reveals
-      whether AI's ability to build AI is accelerating, holding, or decaying.
-      That is an empirical question the benchmark answers rather than assumes.
-    </blockquote>
   </section>
 
   <!-- How it works: step-by-step -->

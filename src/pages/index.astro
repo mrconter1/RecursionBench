@@ -1,0 +1,199 @@
+---
+import Base from '../layouts/Base.astro';
+
+const authors = [
+  { name: 'mrconter1', affiliation: 'Independent Researcher' },
+];
+
+const results = [
+  { model: 'Human baseline', score: '—', note: 'reference' },
+  { model: 'Frontier LLM (large)', score: 'TBD', note: 'pending eval' },
+  { model: 'Frontier LLM (small)', score: 'TBD', note: 'pending eval' },
+];
+---
+
+<Base title="RecursionBench">
+  <!-- Hero -->
+  <section class="hero container">
+    <p class="eyebrow">A reasoning benchmark</p>
+    <h1>RecursionBench</h1>
+    <p class="lede">
+      A benchmark for evaluating how well language models reason about
+      <em>recursion</em> - tracing self-referential procedures, unrolling
+      base and recursive cases, and predicting the output of programs that
+      call themselves.
+    </p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="#benchmark">Read the overview</a>
+      <a class="btn" href="https://github.com/mrconter1/RecursionBench">View on GitHub</a>
+    </div>
+
+    <div class="byline">
+      {authors.map((a) => (
+        <span>{a.name} <span class="aff">({a.affiliation})</span></span>
+      ))}
+    </div>
+  </section>
+
+  <hr class="container-hr" />
+
+  <!-- Abstract -->
+  <section id="benchmark" class="container">
+    <p class="eyebrow">Abstract</p>
+    <h2>What the benchmark measures</h2>
+    <p>
+      Recursion is a fundamental primitive of computation, yet it demands a
+      form of reasoning that is easy to state and hard to execute reliably:
+      holding a call stack in mind, applying a rule to its own output, and
+      terminating at the right condition. RecursionBench presents models with
+      recursively-defined tasks and asks them to predict the result without
+      external execution.
+    </p>
+    <p>
+      Each item isolates a specific difficulty axis - recursion depth,
+      branching factor, mutual recursion, and accumulation - so that failures
+      can be attributed to a concrete mechanism rather than surface-level
+      pattern matching.
+    </p>
+
+    <blockquote>
+      This site is a scaffold. Replace the placeholder copy with the paper
+      abstract, task taxonomy, and evaluation protocol as the work matures.
+    </blockquote>
+  </section>
+
+  <!-- Task axes -->
+  <section class="container">
+    <p class="eyebrow">Task taxonomy</p>
+    <h2>Difficulty axes</h2>
+    <div class="cards">
+      <article class="card">
+        <h3>Depth</h3>
+        <p>How far the model must unroll before reaching a base case.</p>
+      </article>
+      <article class="card">
+        <h3>Branching</h3>
+        <p>Multiple recursive calls per step, as in tree recursion.</p>
+      </article>
+      <article class="card">
+        <h3>Mutual recursion</h3>
+        <p>Two or more procedures defined in terms of one another.</p>
+      </article>
+      <article class="card">
+        <h3>Accumulation</h3>
+        <p>State threaded through calls via accumulators or folds.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Results -->
+  <section id="results" class="container">
+    <p class="eyebrow">Leaderboard</p>
+    <h2>Results</h2>
+    <p>Placeholder figures. Populate from the evaluation harness.</p>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Model</th><th>Score</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          {results.map((r) => (
+            <tr>
+              <td>{r.model}</td>
+              <td>{r.score}</td>
+              <td>{r.note}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Paper / citation -->
+  <section id="paper" class="container">
+    <p class="eyebrow">Citation</p>
+    <h2>Paper</h2>
+    <p>A preprint will be linked here. Provisional BibTeX:</p>
+    <pre><code>@misc{'{'}recursionbench,
+  title  = {'{'}RecursionBench: Evaluating Recursive Reasoning in LLMs{'}'},
+  author = {'{'}mrconter1{'}'},
+  year   = {'{'}2026{'}'},
+  url    = {'{'}https://github.com/mrconter1/RecursionBench{'}'}
+{'}'}</code></pre>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    padding-top: 3.5rem;
+    padding-bottom: 1rem;
+  }
+  .hero h1 {
+    margin-top: 0.3rem;
+    font-size: 2.7rem;
+  }
+  .lede {
+    font-size: 1.22rem;
+    line-height: 1.55;
+    color: var(--color-text);
+    max-width: 60ch;
+  }
+  .cta-row {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    margin: 1.6rem 0 1.4rem;
+  }
+  .btn {
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 0.55rem 1.1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    color: var(--color-text);
+    background: var(--color-surface);
+  }
+  .btn:hover { border-color: var(--color-accent); }
+  .btn-primary {
+    background: var(--color-accent);
+    color: #fff;
+    border-color: var(--color-accent);
+  }
+  .btn-primary:hover { background: #641822; }
+
+  .byline {
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    color: var(--color-muted);
+  }
+  .byline .aff { font-style: italic; }
+
+  .container-hr {
+    max-width: var(--measure);
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.2rem;
+  }
+  .card h3 { margin-top: 0; font-size: 1.05rem; }
+  .card p { margin: 0; font-size: 0.95rem; color: var(--color-muted); }
+
+  @media (max-width: 640px) {
+    .hero { padding-top: 2.4rem; }
+    .hero h1 { font-size: 2rem; }
+    .lede { font-size: 1.08rem; }
+    .cta-row .btn { flex: 1 1 auto; text-align: center; }
+  }
+</style>

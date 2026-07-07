@@ -53,10 +53,8 @@ const raw = [
   { name: 'ARC-AGI-2',           h: 0.02, a: 0.01, b: 0.01, c: 0.01 },
 ];
 
-// Sort high-to-low by the mean across all lines.
-const data = [...raw].sort(
-  (p, q) => keys.reduce((s, k) => s + q[k], 0) - keys.reduce((s, k) => s + p[k], 0)
-);
+// Sort high-to-low by the Best Human Team's score.
+const data = [...raw].sort((p, q) => q.h - p.h);
 
 // Geometry
 const W = 760, H = 340;

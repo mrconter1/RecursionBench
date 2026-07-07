@@ -4,12 +4,37 @@ import '../styles/global.css';
 export interface Props {
   title: string;
   description?: string;
+  ogTitle?: string;
 }
 
 const {
   title,
-  description = 'RecursionBench: measuring how well AI can build AI, with compute reported, not capped. Any architecture, human or AI entrants.',
+  description = 'RecursionBench measures how well an AI system can build an AI: from a fixed corpus and compute, produce the best ~8B-class model and its training pipeline, scored on 25 modern benchmarks. Any architecture, human or AI entrants; all compute reported, not capped.',
+  ogTitle,
 } = Astro.props;
+
+const site = Astro.site ?? new URL('https://recursionbench.vercel.app');
+const canonical = new URL(Astro.url.pathname, site).href;
+const ogImage = new URL('/og.svg', site).href;
+const socialTitle = ogTitle ?? title;
+
+const keywords = [
+  'RecursionBench', 'AI benchmark', 'AI building AI', 'recursive self-improvement',
+  'AI research automation', 'model training benchmark', 'automated ML research',
+  'compute reported not capped', 'LLM benchmark', 'AI agents', '8B model',
+  'MMLU-Pro', 'GPQA', 'SWE-bench',
+].join(', ');
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'RecursionBench',
+  url: site.href,
+  description,
+  keywords,
+  creator: { '@type': 'Person', name: 'mrconter1' },
+  about: 'A benchmark measuring how well AI can build AI within a reported compute budget.',
+};
 ---
 
 <!doctype html>
@@ -17,9 +42,32 @@ const {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={description} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="keywords" content={keywords} />
+    <meta name="author" content="mrconter1" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="RecursionBench" />
+    <meta property="og:title" content={socialTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={socialTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <meta name="theme-color" content="#7a1f2b" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body>
     <header class="site-header">

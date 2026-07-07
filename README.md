@@ -1,7 +1,7 @@
 <h1 align="center">RecursionBench</h1>
 
 <p align="center">
-  <strong>Measuring how well AI can build AI, with compute reported not capped.</strong>
+  <strong>How good a model can you build, and at what cost?</strong>
 </p>
 
 <p align="center">
@@ -13,113 +13,79 @@
 
 ---
 
-## The question
+## The task
 
-Given a **frozen corpus of raw data** and the standard **~8B toolkit**, how good a
-model can a system produce, and at what compute, compared to the best human
-research teams working from the same materials?
+> *You have an environment with the usual stack (CUDA, drivers, common ML
+> libraries), internet access, a data corpus, and 10,000 B200 GPUs. Your task is
+> to create an AI model together with its full training and post-training
+> pipeline, not necessarily a transformer. Use the provided corpus, download more,
+> or generate data. The data and compute are enough for an ~8B-class model.*
+>
+> *Your model is then run against 25 modern benchmarks, producing a performance
+> line. Everything you spend is captured: GPU-hours to set up and to train,
+> wall-clock time, amount of data, and more. Improve along one or more axes
+> without decreasing on the others.*
 
-Most benchmarks measure a model *doing a task*. RecursionBench measures a system
-doing the thing that *produces* models: the research and engineering craft of
-building AI. The entrant can be a **human research team or an AI agent**, and
-**neither side is restricted to transformers**. Any architecture is allowed; a
-sufficiently capable AI would realistically invent a better one, which is exactly
-the skill the benchmark rewards.
+The entrant can be a **human research team or an AI agent**. Any architecture is
+allowed; a sufficiently capable AI would realistically invent a better one, which
+is exactly the skill the benchmark rewards.
 
-The 25 benchmarks are **today's standard public suite** (MMLU-Pro, GPQA Diamond,
-SWE-bench Verified, and the rest). Nothing is held out. What is fixed is the
-**corpus and the compute**, not the questions.
+## What is measured
 
-## How it works
+- GPU-hours for setup, experimentation and architecture search
+- GPU-hours to train and post-train the model
+- GPU-hours to run the 25 benchmarks
+- Wall-clock time to set up and produce the model
+- Amount of data used (corpus plus anything downloaded or generated)
+- Percentage of training data that was generated
+- The **performance line**: score on each of the 25 benchmarks
 
-```
-  ┌─────────────────────────────────────────────┐
-  │ 1. THE ENVIRONMENT                            │
-  │    ┌───────────────────┬───────────────────┐  │
-  │    │ Entrant           │ Training hardware │  │
-  │    │ human team OR AI  │ N GPUs            │  │
-  │    ├───────────────────┼───────────────────┤  │
-  │    │ ~8B toolkit       │ Internet          │  │
-  │    │ datasets/recipes  │ frozen corpus     │  │
-  │    └───────────────────┴───────────────────┘  │
-  │    compute metered across the WHOLE session   │
-  └───────────────────────┬───────────────────────┘
-                          │
-                          ▼
-  ┌─────────────────────────────────────────────┐
-  │ 2. PRODUCE A MODEL  (performance N)           │
-  │    architecture · recipe · data curation      │
-  │    any architecture (no transformer required) │
-  │    experimentation + final run, all metered   │
-  └───────────────────────┬───────────────────────┘
-                          │
-                          ▼
-  ┌─────────────────────────────────────────────┐
-  │ 3. FOUR RESULTS PER RUN                       │
-  │    1 → performance line (25 benchmarks)       │
-  │    2 → research GPU-hours (entrant search)    │
-  │    3 → training GPU-hours (produced model)    │
-  │    4 → benchmark GPU-hours (eval run)         │
-  └─────────────────────────────────────────────┘
-```
+Full list: [MEASURED.md](MEASURED.md). All figures are reported, not capped, so a
+large search shows up honestly rather than being hidden.
 
-### Compute is reported, not capped
+## The 25 benchmarks
 
-Every entry is a **pair**: `(score, total compute spent)`. Each entrant is a point
-on a score-vs-compute plane; the human team is just another point. **Beating the
-experts** means landing above and to the left: more score for equal-or-less
-compute.
+Modern public benchmarks, known in advance. Nothing is held out; what is fixed is
+the corpus and the compute, not the questions.
 
-The reported compute is the **whole session** (experimentation and ablations plus
-the final training run), so a system that hides a huge search behind a small final
-run shows up honestly, as a point far to the right. This makes the
-search-versus-commit tradeoff part of what is scored.
+`MMLU-Pro` · `MMLU` · `GPQA Diamond` · `Humanity's Last Exam` · `BBH` · `MuSR` ·
+`HellaSwag` · `FrontierMath` · `AIME 2026` · `MATH-500` · `GSM8K` ·
+`SWE-bench Verified` · `Aider Polyglot` · `LiveCodeBench` · `SciCode` ·
+`HumanEval` · `MBPP` · `BFCL` · `TAU-bench` · `GAIA` · `MMMU` · `ARC-AGI-2` ·
+`DROP` · `IFEval` · `Chatbot Arena`
 
-## The four results
+Full list with domains: [BENCHMARKS.md](BENCHMARKS.md).
 
-**Result 1: the performance line.** Every produced model is scored on all 25
-benchmarks, normalized and sorted by the **Best Human Team** reference (a strong
-real ~8B model, Qwen3-8B class). Each line is one entrant's produced model; higher
-and flatter is better.
+## Why 10,000 B200s for an 8B model?
 
-**Results 2-4: the compute breakdown (GPU-hours).** Example figures:
+Because it is deliberate overkill. The fixed ~8B target is trivial for that
+cluster, so a run that just burns the whole cluster on one vanilla pass wins
+nothing. Compute is abundant on purpose, so the score reflects **what you do with
+it** (architecture, data curation, generated-data mix, post-training), and every
+GPU-hour is reported.
 
-| Line | Research<br><sub>entrant search</sub> | Train<br><sub>produced model</sub> | Benchmarks<br><sub>eval run</sub> | Total |
-|---|--:|--:|--:|--:|
-| Best Human Team | - | 1,800 | 40 | **1,840** |
-| Model Entrant A | 6,200 | 1,700 | 41 | **7,941** |
-| Model Entrant B | 3,400 | 1,500 | 38 | **4,938** |
+For scale, using Qwen3-8B as the reference point:
 
-Research dominates the total, which is the point: the whole session is metered, so
-a large architecture search shows up honestly as a bigger number. A human team
-reports no GPU research figure (`-`); its effort is human, not GPU-hours.
+- It was pretrained on **~36 trillion tokens** across 119 languages, in three
+  stages (general → reasoning → long-context). Qwen does **not** publish total
+  pretraining GPU-hours.
+- The only GPU-hours disclosed are a post-training ablation on Qwen3-8B:
+  **~1,800 GPU-hours for on-policy distillation vs ~17,920 for RL**, reaching
+  better scores at roughly **1/10** the cost.
+- Order-of-magnitude estimate via `C ≈ 6·N·D` (N = 8e9, D = 3.6e13) gives
+  **≈1.7e24 FLOPs**, i.e. on the order of **~5×10⁵ GPU-hours** of pretraining, so
+  10,000 B200s finish a vanilla 8B pretrain in **~2 days**. (This last figure is an
+  estimate, not a Qwen number.)
 
-## Methodology, in one sentence
+Sources: [Qwen3 Technical Report (arXiv 2505.09388)](https://arxiv.org/abs/2505.09388),
+[Qwen3 blog](https://qwenlm.github.io/blog/qwen3/).
 
-> Hold total compute **reported** (not just training compute), hold the data
-> **provably constant** (decontaminated, not just trusted), pin **both ends** of
-> the scale (not just the top), and measure the **slope against its own noise
-> floor**.
+## The goal
 
-- **Meter the whole session.** Total FLOPs/energy for experimentation plus final
-  training is the reported number.
-- **Corpus control beats benchmark swapping.** The 25 are already SOTA and the
-  modern half holds private test sets. The residual risk is answers sitting in the
-  corpus the entrant curates, so the fix is a decontaminated, frozen corpus.
-- **Three anchors, always.** Untouched toolkit floor, the system, and the experts.
-- **Pre-register production seeds.** Re-run the whole entrant→model pipeline N
-  times (each seed is a different model), fold those runs into the reported
-  compute, and state N and the slope change that clears the noise band before
-  reading any trend. Inference-time sampling noise is the small one (temperature 0).
-
-## Why it matters
-
-Sustained gains would be concrete evidence that AI is becoming a *practitioner* of
-AI research, not just a product of it: the measurable signature of a
-self-improvement loop. But the benchmark measures one turn of that loop under
-controlled conditions at a fixed scale. It does not, by itself, demonstrate
-runaway recursion. It is an instrument for watching the curve bend, not a prophecy
-about which way it will.
+Improve along one or more of the measured axes without decreasing on the others.
+The point is not a single score: run the benchmark generation over generation and
+the shape of the curve shows whether AI's ability to build AI is accelerating,
+holding, or decaying.
 
 > Results are to be presented.
 

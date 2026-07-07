@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#fbfaf7"/>
+  <rect x="0" y="0" width="1200" height="12" fill="#7a1f2b"/>
+  <text x="80" y="150" font-family="Georgia, 'Times New Roman', serif" font-size="34" fill="#5c5c57" letter-spacing="4">A BENCHMARK FOR AI RESEARCH ABILITY</text>
+  <text x="76" y="300" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="120" font-weight="700" fill="#1a1a1a" letter-spacing="-3">RecursionBench</text>
+  <text x="80" y="400" font-family="Georgia, 'Times New Roman', serif" font-size="46" fill="#1a1a1a">Measuring how well AI can build AI.</text>
+  <text x="80" y="475" font-family="Georgia, 'Times New Roman', serif" font-size="34" fill="#5c5c57">Build the best ~8B model from a fixed corpus and compute,</text>
+  <text x="80" y="522" font-family="Georgia, 'Times New Roman', serif" font-size="34" fill="#5c5c57">scored on 25 modern benchmarks. All compute reported.</text>
+  <text x="80" y="590" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="28" fill="#7a1f2b">recursionbench.vercel.app</text>
+</svg>

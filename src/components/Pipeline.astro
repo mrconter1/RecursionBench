@@ -87,13 +87,13 @@ const inputs = [
 <style>
   .pipeline {
     display: flex;
+    flex-direction: column;
     align-items: stretch;
-    gap: 0.6rem;
-    margin: 1.4rem 0 0;
-    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.4rem auto 0;
+    max-width: 560px;
   }
   .step {
-    flex: 1 1 220px;
     display: flex;
     flex-direction: column;
     background: var(--color-surface);
@@ -124,7 +124,9 @@ const inputs = [
     align-self: center;
     color: var(--color-muted);
     font-size: 1.4rem;
-    padding: 0 0.1rem;
+    line-height: 1;
+    transform: rotate(90deg);
+    padding: 0.1rem 0;
   }
 
   .env { display: grid; gap: 0.5rem; }
@@ -174,9 +176,7 @@ const inputs = [
     line-height: 1.4;
   }
 
-  /* Stack vertically on narrow screens; rotate the connector to point down. */
-  @media (max-width: 720px) {
-    .pipeline { flex-direction: column; }
-    .arrow { transform: rotate(90deg); padding: 0.1rem 0; }
+  @media (max-width: 560px) {
+    .pipeline { max-width: 100%; }
   }
 </style>

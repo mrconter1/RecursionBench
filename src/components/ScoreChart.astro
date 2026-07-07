@@ -2,40 +2,46 @@
 // Per-benchmark scores for one produced model. Placeholder figures; replace
 // with real evaluation output. Scores are 0..1 (fraction of max on each task).
 const benchmarks = [
-  { name: 'MMLU', score: 0.71 },
-  { name: 'MMLU-Pro', score: 0.52 },
-  { name: 'ARC', score: 0.83 },
-  { name: 'GPQA', score: 0.38 },
-  { name: 'GSM8K', score: 0.66 },
-  { name: 'MATH', score: 0.41 },
-  { name: 'HumanEval', score: 0.58 },
-  { name: 'MBPP', score: 0.61 },
-  { name: 'HellaSwag', score: 0.79 },
-  { name: 'WinoGrande', score: 0.74 },
-  { name: 'PIQA', score: 0.80 },
-  { name: 'BoolQ', score: 0.77 },
-  { name: 'TruthfulQA', score: 0.49 },
-  { name: 'DROP', score: 0.55 },
-  { name: 'SQuAD', score: 0.85 },
-  { name: 'TriviaQA', score: 0.63 },
-  { name: 'NaturalQ', score: 0.47 },
-  { name: 'CommonsenseQA', score: 0.72 },
-  { name: 'OpenBookQA', score: 0.68 },
-  { name: 'SciQ', score: 0.88 },
-  { name: 'RACE', score: 0.70 },
-  { name: 'LAMBADA', score: 0.73 },
-  { name: 'BBH', score: 0.54 },
-  { name: 'AGIEval', score: 0.50 },
-  { name: 'IFEval', score: 0.59 },
+  { name: 'MMLU-Pro', score: 0.62 },
+  { name: 'GPQA Diamond', score: 0.41 },
+  { name: "Humanity's Last Exam", score: 0.14 },
+  { name: 'FrontierMath', score: 0.11 },
+  { name: 'AIME 2026', score: 0.33 },
+  { name: 'MATH-500', score: 0.58 },
+  { name: 'SWE-bench Verified', score: 0.37 },
+  { name: 'Aider Polyglot', score: 0.44 },
+  { name: 'LiveCodeBench', score: 0.49 },
+  { name: 'SciCode', score: 0.31 },
+  { name: 'BFCL (tool use)', score: 0.66 },
+  { name: 'TAU-bench', score: 0.42 },
+  { name: 'GAIA', score: 0.39 },
+  { name: 'MMMU', score: 0.55 },
+  { name: 'ARC-AGI-2', score: 0.09 },
+  { name: 'BBH', score: 0.64 },
+  { name: 'MuSR', score: 0.51 },
+  { name: 'IFEval', score: 0.72 },
+  { name: 'DROP', score: 0.60 },
+  { name: 'GSM8K', score: 0.83 },
+  { name: 'HumanEval', score: 0.70 },
+  { name: 'MBPP', score: 0.67 },
+  { name: 'MMLU', score: 0.78 },
+  { name: 'HellaSwag', score: 0.85 },
+  { name: 'Chatbot Arena', score: 0.53 },
 ];
 
 // Aggregate + inference energy (placeholder).
 const avg = benchmarks.reduce((s, b) => s + b.score, 0) / benchmarks.length;
 const energyKwh = 3.42; // total energy spent answering all 25 benchmarks
 
+// Distinct, muted palette so each benchmark reads as its own bar on a light bg.
+const palette = [
+  '#7a1f2b', '#1f4e5f', '#b5651d', '#3b5323', '#4b3869', '#8a6d3b',
+  '#2c5f2d', '#6b2d5c', '#315c7d', '#9c4722', '#5c5c8a', '#7d6608',
+];
+
 // Geometry
-const W = 760, H = 300;
-const padL = 34, padR = 10, padT = 14, padB = 78;
+const W = 760, H = 360;
+const padL = 34, padR = 10, padT = 14, padB = 140;
 const plotW = W - padL - padR;
 const plotH = H - padT - padB;
 const n = benchmarks.length;
@@ -73,8 +79,12 @@ const gridlines = [0, 0.25, 0.5, 0.75, 1];
       const bx = padL + i * (barW + gap);
       return (
         <g>
-          <rect x={bx} y={y(b.score)} width={barW} height={padT + plotH - y(b.score)}
-                fill="var(--color-accent)" rx="1">
+          <rect class="bar" x={bx} y={y(b.score)} width={barW}
+                height={padT + plotH - y(b.score)}
+                fill={palette[i % palette.length]} rx="1"
+                tabindex="0" role="listitem"
+                data-name={b.name} data-score={b.score.toFixed(2)}
+                aria-label={`${b.name}: ${b.score.toFixed(2)}`}>
             <title>{b.name}: {b.score.toFixed(2)}</title>
           </rect>
           <text x={bx + barW / 2} y={H - padB + 12}
@@ -88,9 +98,11 @@ const gridlines = [0, 0.25, 0.5, 0.75, 1];
     })}
   </svg>
 
+  <div class="chart-tip" hidden></div>
+
   <figcaption>
-    Score per benchmark for one model produced inside the fixed box. Dashed line
-    marks the mean ({avg.toFixed(2)}). Figures are placeholders.
+    Normalized score per benchmark for one model produced inside the fixed box.
+    Dashed line marks the mean ({avg.toFixed(2)}). Figures are placeholders.
   </figcaption>
 
   <div class="stat-row">
@@ -106,8 +118,37 @@ const gridlines = [0, 0.25, 0.5, 0.75, 1];
 </figure>
 
 <style>
-  .chart { margin: 1.4rem 0 0; }
+  .chart { margin: 1.4rem 0 0; position: relative; }
   .chart svg { width: 100%; height: auto; display: block; }
+
+  /* Interactive bars: dim siblings on hover/focus, keep the active one solid. */
+  .bar {
+    cursor: pointer;
+    outline: none;
+    transition: opacity 0.12s ease;
+  }
+  .chart svg:hover .bar { opacity: 0.32; }
+  .chart .bar:hover,
+  .chart .bar:focus-visible { opacity: 1; }
+  .chart .bar:focus-visible { stroke: var(--color-text); stroke-width: 1.5; }
+
+  .chart-tip {
+    position: absolute;
+    pointer-events: none;
+    z-index: 5;
+    transform: translate(-50%, -100%);
+    background: var(--color-text);
+    color: #fff;
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    line-height: 1.3;
+    padding: 0.35rem 0.55rem;
+    border-radius: var(--radius);
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  }
+  .chart-tip strong { display: block; font-weight: 600; }
+  .chart-tip span { color: #d9c7c9; }
   figcaption {
     font-family: var(--font-sans);
     font-size: 0.8rem;
@@ -123,7 +164,6 @@ const gridlines = [0, 0.25, 0.5, 0.75, 1];
   }
   .stat {
     border: 1px solid var(--color-border);
-    border-left: 3px solid var(--color-accent);
     border-radius: var(--radius);
     background: var(--color-surface);
     padding: 0.9rem 1.1rem;
@@ -143,3 +183,30 @@ const gridlines = [0, 0.25, 0.5, 0.75, 1];
     color: var(--color-muted);
   }
 </style>
+
+<script>
+  // Interactive tooltip: follows the hovered/focused bar, works for mouse + keyboard.
+  document.querySelectorAll('.chart').forEach((chart) => {
+    const tip = chart.querySelector('.chart-tip');
+    if (!tip) return;
+
+    const show = (bar) => {
+      const name = bar.getAttribute('data-name');
+      const score = bar.getAttribute('data-score');
+      tip.innerHTML = `<strong>${name}</strong><span>score ${score}</span>`;
+      tip.hidden = false;
+      const cr = chart.getBoundingClientRect();
+      const br = bar.getBoundingClientRect();
+      tip.style.left = `${br.left - cr.left + br.width / 2}px`;
+      tip.style.top = `${br.top - cr.top - 8}px`;
+    };
+    const hide = () => { tip.hidden = true; };
+
+    chart.querySelectorAll('.bar').forEach((bar) => {
+      bar.addEventListener('mouseenter', () => show(bar));
+      bar.addEventListener('focus', () => show(bar));
+      bar.addEventListener('mouseleave', hide);
+      bar.addEventListener('blur', hide);
+    });
+  });
+</script>

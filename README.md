@@ -8,7 +8,6 @@
   <a href="https://recursionbench.vercel.app"><img alt="Website" src="https://img.shields.io/badge/site-recursionbench.vercel.app-7a1f2b"></a>
   <img alt="Status" src="https://img.shields.io/badge/status-work%20in%20progress-b5651d">
   <img alt="Built with Astro" src="https://img.shields.io/badge/built%20with-Astro-1f4e5f">
-  <img alt="License" src="https://img.shields.io/badge/license-MIT-3b5323">
 </p>
 
 ---
@@ -89,6 +88,15 @@ holding, or decaying.
 
 > Results are to be presented.
 
-## License
+## This repository
 
-MIT
+The benchmark's website, built with Astro and deployed at
+[recursionbench.vercel.app](https://recursionbench.vercel.app). The page is
+`src/pages/index.astro`; the measured quantities and benchmark list are in
+[MEASURED.md](MEASURED.md) and [BENCHMARKS.md](BENCHMARKS.md).
+
+```bash
+npm install
+npm run dev      # local preview
+npm run build    # static build into dist/
+```
